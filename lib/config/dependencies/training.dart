@@ -1,3 +1,4 @@
+import '../../data/repositories/lesson_voice/lesson_voice_housekeeping.dart';
 import '../../data/repositories/training/course_access_training_repository.dart'
     as course_training;
 import '../../data/repositories/training/course_download_repository.dart';
@@ -29,6 +30,7 @@ class TrainingDependencies {
     required this.learningBridge,
     required this.courseDownloads,
     required this.endgameContent,
+    required this.voiceHousekeeping,
   });
 
   /// Sem [trainingInstallSeed], o treino não grava nada.
@@ -90,7 +92,15 @@ class TrainingDependencies {
         ).call,
       },
     );
+    // A voz baixada: ao abrir um capítulo, sai a dos concluídos e a dos que
+    // não são ele nem o seguinte; depois baixa (ou atualiza) a dele.
+    final voiceHousekeeping = LessonVoiceHousekeeping(
+      content.lessonVoice,
+      courseTraining,
+      courses: [for (final config in activeTrainingCourses) config.course],
+    );
     return TrainingDependencies._(
+      voiceHousekeeping: voiceHousekeeping,
       analytics: analytics,
       courseTraining: courseTraining,
       learningBridge: TrainingLearningBridge(
@@ -100,7 +110,10 @@ class TrainingDependencies {
       ),
       courseDownloads: CourseDownloadRepository(
         content.packages,
-        voice: content.lessonVoice.download,
+        voice: (chapterId) async {
+          await voiceHousekeeping.run(openChapter: chapterId);
+          return content.lessonVoice.download(chapterId);
+        },
         openingProfile: () async =>
             (await courseTraining.load(TrainingCourseConfig.pilares.course))
                 .openingProfile,
@@ -130,4 +143,7 @@ class TrainingDependencies {
   final TrainingLearningBridge learningBridge;
   final CourseDownloadRepository courseDownloads;
   final TrainingEndgameContent? endgameContent;
+
+  /// A arrumação da voz baixada (no início do app e ao abrir um capítulo).
+  final LessonVoiceHousekeeping voiceHousekeeping;
 }

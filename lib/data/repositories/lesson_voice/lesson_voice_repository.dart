@@ -13,9 +13,24 @@ abstract interface class LessonVoiceRepository {
   /// O estado atual e cada mudança (baixando, pronto, falhou).
   Stream<VoicePackState> watch(String chapterId);
 
-  /// Baixa o que falta ("Baixar a voz" e "Tentar de novo"). Não lança: a
-  /// falha volta como [VoicePackFailed], e o que já foi conferido fica.
-  Future<VoicePackState> download(String chapterId);
+  /// Baixa o que falta ("Baixar a voz" e "Tentar de novo"), [firstLesson]
+  /// primeiro; com o capítulo pronto, só confere se o manifesto mudou e
+  /// baixa as lições alteradas. Não lança: a falha volta como
+  /// [VoicePackFailed], e o que já foi conferido fica.
+  Future<VoicePackState> download(String chapterId, {String? firstLesson});
+
+  /// Os capítulos com a voz no aparelho.
+  Future<Set<String>> installedChapters();
+
+  /// Tira a voz do capítulo (o texto fica).
+  Future<void> remove(String chapterId);
+
+  /// Tira a voz de todos os capítulos.
+  Future<void> removeAll();
+
+  /// Apaga do cache o que nenhum capítulo instalado usa (falas, pacotes,
+  /// sobras de download interrompido e o formato antigo).
+  Future<void> collect();
 
   /// O arquivo no aparelho do áudio [audioPath] de uma fala do capítulo;
   /// nulo sem o pacote completo ou sem o arquivo.
@@ -30,4 +45,9 @@ abstract interface class LessonVoiceRepository {
   Future<bool> voiceOn();
 
   Future<void> setVoiceOn({required bool on});
+
+  /// Apagar a voz dos capítulos concluídos (padrão: ligado).
+  Future<bool> removeCompletedOn();
+
+  Future<void> setRemoveCompleted({required bool on});
 }

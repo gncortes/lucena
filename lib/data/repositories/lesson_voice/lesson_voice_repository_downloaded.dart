@@ -1,15 +1,13 @@
-import '../../../domain/models/lesson_video.dart';
-
 import 'dart:async';
 
+import '../../../domain/models/lesson_video.dart';
 import '../../services/preferences_service.dart';
 import '../../services/voice_pack_service.dart';
 import 'lesson_voice_repository.dart';
 
-/// A voz baixada pelo [VoicePackService] (mesma origem dos pacotes de
-/// conteúdo publicados) e a preferência nas preferências do aparelho. Sem
-/// serviço (conteúdo só do APK ou sem versão publicada), todo capítulo fica
-/// "Sem áudio" e baixar falha como indisponível.
+/// A voz baixada pelo [VoicePackService] (a `liberarVoz` e o R2, contrato
+/// voz-r2) e as preferências no aparelho. Sem serviço (sem Firebase), todo
+/// capítulo fica "Sem áudio" e baixar falha como indisponível.
 class DownloadedLessonVoiceRepository implements LessonVoiceRepository {
   DownloadedLessonVoiceRepository(
     this._packs,
@@ -27,6 +25,7 @@ class DownloadedLessonVoiceRepository implements LessonVoiceRepository {
   final String voice;
 
   static const voiceKey = 'lessonVideo.voice';
+  static const removeCompletedKey = 'lessonVideo.voice.removeCompleted';
 
   final _controllers = <String, StreamController<VoicePackState>>{};
   final _running = <String, Future<VoicePackState>>{};
@@ -85,16 +84,19 @@ class DownloadedLessonVoiceRepository implements LessonVoiceRepository {
   }
 
   @override
-  Future<VoicePackState> download(String chapterId) =>
+  Future<VoicePackState> download(String chapterId, {String? firstLesson}) =>
       _running.putIfAbsent(chapterId, () async {
         try {
-          return await _download(chapterId);
+          return await _download(chapterId, firstLesson);
         } finally {
           unawaited(_running.remove(chapterId));
         }
       });
 
-  Future<VoicePackState> _download(String chapterId) async {
+  Future<VoicePackState> _download(
+    String chapterId,
+    String? firstLesson,
+  ) async {
     final packs = _packs;
     if (packs == null) {
       const failed = VoicePackFailed(VoicePackFailure.unavailable);
@@ -102,31 +104,71 @@ class DownloadedLessonVoiceRepository implements LessonVoiceRepository {
       return failed;
     }
     final language = await _language();
+    // Já pronto: a atualização corre calada e, se falhar, a voz instalada
+    // continua tocando.
+    final ready = await packs.installed(language, voice, chapterId);
+    VoicePackState result;
     try {
       await packs.install(
         language,
         voice,
         chapterId,
-        progress: (done, total) =>
-            _emit(chapterId, VoicePackDownloading(done, total)),
+        firstLesson: firstLesson,
+        progress: ready
+            ? null
+            : (done, total) =>
+                  _emit(chapterId, VoicePackDownloading(done, total)),
       );
-      _emit(chapterId, const VoicePackReady());
-      return const VoicePackReady();
+      result = const VoicePackReady();
     } on VoicePackException catch (error) {
-      final failed = VoicePackFailed(switch (error.kind) {
+      result = VoicePackFailed(switch (error.kind) {
         'network' => VoicePackFailure.network,
         'corrupt' => VoicePackFailure.corrupt,
         'storage' => VoicePackFailure.storage,
+        'denied' => VoicePackFailure.denied,
         _ => VoicePackFailure.unavailable,
       });
-      _emit(chapterId, failed);
-      return failed;
     } on Object {
-      const failed = VoicePackFailed(VoicePackFailure.storage);
-      _emit(chapterId, failed);
-      return failed;
+      result = const VoicePackFailed(VoicePackFailure.storage);
+    }
+    if (ready && result is VoicePackFailed) {
+      result = await packs.installed(language, voice, chapterId)
+          ? const VoicePackReady()
+          : result;
+    }
+    _emit(chapterId, result);
+    return result;
+  }
+
+  @override
+  Future<Set<String>> installedChapters() async {
+    final packs = _packs;
+    if (packs == null) return const {};
+    return packs.chapters(await _language(), voice);
+  }
+
+  @override
+  Future<void> remove(String chapterId) async {
+    final packs = _packs;
+    if (packs == null || _running.containsKey(chapterId)) return;
+    await packs.remove(await _language(), voice, chapterId);
+    _emit(chapterId, const VoicePackMissing());
+  }
+
+  @override
+  Future<void> removeAll() async {
+    final packs = _packs;
+    if (packs == null) return;
+    await packs.removeAll();
+    for (final chapterId in [..._controllers.keys]) {
+      if (!_running.containsKey(chapterId)) {
+        _emit(chapterId, const VoicePackMissing());
+      }
     }
   }
+
+  @override
+  Future<void> collect() async => _packs?.collect();
 
   @override
   Future<String?> audioFile(String chapterId, String audioPath) async {
@@ -149,4 +191,12 @@ class DownloadedLessonVoiceRepository implements LessonVoiceRepository {
   @override
   Future<void> setVoiceOn({required bool on}) =>
       _preferences.setBool(voiceKey, value: on);
+
+  @override
+  Future<bool> removeCompletedOn() async =>
+      await _preferences.getBool(removeCompletedKey) ?? true;
+
+  @override
+  Future<void> setRemoveCompleted({required bool on}) =>
+      _preferences.setBool(removeCompletedKey, value: on);
 }

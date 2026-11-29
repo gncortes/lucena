@@ -21,6 +21,10 @@ class FakeLessonVoiceRepository implements LessonVoiceRepository {
   /// O resultado do próximo download (padrão: pronto).
   VoicePackState nextDownload = const VoicePackReady();
   final downloads = <String>[];
+  final firstLessons = <String?>[];
+  final removed = <String>[];
+  var collects = 0;
+  bool removeCompleted = true;
   bool on;
   final _changes = StreamController<(String, VoicePackState)>.broadcast();
 
@@ -46,8 +50,12 @@ class FakeLessonVoiceRepository implements LessonVoiceRepository {
   }
 
   @override
-  Future<VoicePackState> download(String chapterId) async {
+  Future<VoicePackState> download(
+    String chapterId, {
+    String? firstLesson,
+  }) async {
     downloads.add(chapterId);
+    firstLessons.add(firstLesson);
     states[chapterId] = nextDownload;
     _changes.add((chapterId, nextDownload));
     return nextDownload;
@@ -66,4 +74,34 @@ class FakeLessonVoiceRepository implements LessonVoiceRepository {
 
   @override
   Future<void> setVoiceOn({required bool on}) async => this.on = on;
+
+  @override
+  Future<Set<String>> installedChapters() async => {
+    for (final MapEntry(:key, :value) in states.entries)
+      if (value is VoicePackReady) key,
+  };
+
+  @override
+  Future<void> remove(String chapterId) async {
+    removed.add(chapterId);
+    states[chapterId] = const VoicePackMissing();
+    _changes.add((chapterId, const VoicePackMissing()));
+  }
+
+  @override
+  Future<void> removeAll() async {
+    for (final chapterId in [...states.keys]) {
+      await remove(chapterId);
+    }
+  }
+
+  @override
+  Future<void> collect() async => collects++;
+
+  @override
+  Future<bool> removeCompletedOn() async => removeCompleted;
+
+  @override
+  Future<void> setRemoveCompleted({required bool on}) async =>
+      removeCompleted = on;
 }

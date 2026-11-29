@@ -683,7 +683,11 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
       return;
     }
     emit(state.copyWith(voice: VideoVoice.downloading));
-    final result = await repo.download(chapterId);
+    // A lição aberta primeiro: ela toca antes do resto do capítulo chegar.
+    final result = await repo.download(
+      chapterId,
+      firstLesson: '$chapterId.$partId',
+    );
     if (!_ready) return;
     if (result is! VoicePackReady) {
       emit(state.copyWith(voice: VideoVoice.failed));

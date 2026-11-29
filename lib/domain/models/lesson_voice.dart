@@ -27,7 +27,7 @@ final class VoicePackMissing extends VoicePackState {
   int get hashCode => (VoicePackMissing).hashCode;
 }
 
-/// Baixando: [done] de [total] arquivos.
+/// Baixando: [done] de [total] lições do capítulo.
 final class VoicePackDownloading extends VoicePackState {
   const VoicePackDownloading(this.done, this.total);
 
@@ -71,4 +71,8 @@ enum VoicePackFailure {
 
   /// O capítulo não tem voz publicada, ou a fonte não está configurada.
   unavailable,
+
+  /// A conta não tem direito ao capítulo (`permission-denied` da
+  /// `liberarVoz`): curso não comprado ou sem conta.
+  denied,
 }

@@ -32,9 +32,9 @@ enum Ambiente {
 
 /// O Firebase Emulator Suite para o QA (`--dart-define=FIREBASE_EMULADOR=true`),
 /// desligado por padrão e nunca no `prod`. O emulador Android enxerga o
-/// computador em [host]. As portas são as do `firebase.json`. O app usa só o
-/// Auth e o Firestore; as Functions do emulador ([functionsPort]) reagem ao
-/// Firestore dele, sem chamada do app.
+/// computador em [host]. As portas são as do `firebase.json`. O app usa o
+/// Auth, o Firestore e uma `onCall` (`liberarVoz`, em [functionsPort], ver
+/// [VozLocal]); as outras Functions do emulador reagem ao Firestore dele.
 abstract final class FirebaseEmulador {
   static const host = '10.0.2.2';
   static const authPort = 9099;
@@ -57,4 +57,19 @@ abstract final class AulaVideo {
     bool define = const bool.fromEnvironment('AULA_VIDEO'),
     Ambiente? ambiente,
   }) => define && !(ambiente ?? Ambiente.atual()).isProd;
+}
+
+/// A voz das aulas pelo emulador (`--dart-define=VOZ_LOCAL=true`): a
+/// `liberarVoz` vai para as Functions do [FirebaseEmulador] (que devolvem as
+/// URLs do servidor local do `publicar_voz.py --local`, sem Cloudflare).
+/// Também liga com o emulador inteiro. Nunca no `prod`. [define],
+/// [emulador] e [ambiente] existem para o teste.
+abstract final class VozLocal {
+  static bool ligada({
+    bool define = const bool.fromEnvironment('VOZ_LOCAL'),
+    bool? emulador,
+    Ambiente? ambiente,
+  }) =>
+      (define || (emulador ?? FirebaseEmulador.ligado(ambiente: ambiente))) &&
+      !(ambiente ?? Ambiente.atual()).isProd;
 }

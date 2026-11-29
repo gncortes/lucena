@@ -174,6 +174,7 @@ Dependencies buildNormalDependencies({
     accountInviteRepository: account.invite,
     avatarRepository: account.avatars,
     lessonVoice: content.lessonVoice,
+    voiceHousekeeping: training.voiceHousekeeping,
     photoRepository: DevicePhotoRepository(),
     mailAppRepository: const DeviceMailAppRepository(),
     analyticsRepository: core.analytics,

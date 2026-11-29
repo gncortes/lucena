@@ -1,8 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucena/data/repositories/lesson_voice/lesson_voice_repository_downloaded.dart';
 import 'package:lucena/data/services/preferences_service.dart';
@@ -18,6 +16,7 @@ import '../../../../testing/fakes/fake_lesson_script_repository.dart';
 import '../../../../testing/fakes/fake_lesson_video_repository.dart';
 import '../../../../testing/fakes/fake_now.dart';
 import '../../../../testing/fakes/fake_video_interruptions_repository.dart';
+import '../../../../testing/fakes/fake_voice_release.dart';
 import '../../../../testing/fakes/fake_voice_audio_service.dart';
 import '../../../../testing/script_fixture.dart';
 
@@ -29,9 +28,10 @@ const vectorText =
     'Toque em {verResposta}.';
 const vectorKey = '569593284e5f1bbf';
 
-/// A voz do Pilares como o empacotador publica: um índice por capítulo
-/// (`voice/pt/viktor/pilares.c1.json`, as partes `knightFork`,
-/// `doubleAttack`... juntas) e o áudio pela chave do texto.
+/// A voz do Pilares como o empacotador publica (formato 2, contrato voz-r2):
+/// um manifesto por capítulo (`pilares.c1`, as partes `knightFork`,
+/// `doubleAttack`... juntas, um pacote por lição) e a fala pela chave do
+/// texto.
 void main() {
   test('a chave do áudio bate com o vetor do empacotador', () {
     expect(
@@ -45,7 +45,7 @@ void main() {
   });
 
   test('aula do Pilares (pilares.c1, parte knightFork) baixa a voz pelo '
-      'índice do capítulo e toca a fala pela chave', () async {
+      'manifesto do capítulo e toca a fala pela chave', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     final dir = await Directory.systemTemp.createTemp('voz-pilares-');
@@ -60,38 +60,19 @@ void main() {
     ).stage('ideia').lines.first.textKey;
     texts[first] = vectorText;
 
-    // O índice no formato do empacotador, com os tempos da fala.
-    final audio = Uint8List.fromList(utf8.encode('OggS-fake'));
-    const path = 'audio/pt/viktor/$vectorKey.opus';
-    const release = 'content/releases/r1';
-    final objects = <String, Uint8List>{
-      '$release/$path': audio,
-      '$release/voice/pt/viktor/pilares.c1.json': Uint8List.fromList(
-        utf8.encode(
-          jsonEncode({
-            'formato': 1,
-            'arquivos': {
-              path: {
-                'bytes': audio.length,
-                'sha256': sha256.convert(audio).toString(),
-                'ms': 2140,
-                'palavras': [
-                  {'texto': 'Como', 'ini': 0, 'fim': 300},
-                ],
-              },
-            },
-          }),
-        ),
-      ),
-    };
-    final requests = <String>[];
+    // O capítulo publicado no formato 2: a parte knightFork é uma lição com
+    // o seu pacote; a fala do vetor dentro dele.
+    final server = FakeVoiceServer();
+    final urls = server.publish('pilares.c1', {
+      'pilares.c1.doubleAttack': {
+        '0123456789abcdef': [1, 2],
+      },
+      'pilares.c1.knightFork': {vectorKey: utf8.encode('OggS-fake')},
+    });
     final voice = DownloadedLessonVoiceRepository(
       VoicePackService(
-        release: 'r1',
-        download: (object) async {
-          requests.add(object);
-          return objects[object];
-        },
+        source: server,
+        objects: server,
         directory: () async => dir,
       ),
       PreferencesService(),
@@ -119,7 +100,8 @@ void main() {
     expect(cubit.state.voice, VideoVoice.missing);
 
     await cubit.downloadVoice();
-    expect(requests.first, '$release/voice/pt/viktor/pilares.c1.json');
+    // A parte aberta chega primeiro.
+    expect(server.requests.skip(1).first, urls['pilares.c1.knightFork']);
     expect(cubit.state.voice, VideoVoice.ready);
 
     cubit.play();
@@ -127,6 +109,9 @@ void main() {
       now.advance(const Duration(milliseconds: 200));
       cubit.tick();
     }
-    expect(player.plays.first.path, endsWith('/voice/r1/$path'));
+    expect(
+      player.plays.first.path,
+      endsWith('/voz/fala/pt/viktor/$vectorKey.opus'),
+    );
   });
 }
