@@ -2078,6 +2078,31 @@ void main() {
         },
       );
 
+      test('⏸/▶ da voz saem como pausa e retoma, com o instante', () async {
+        final analytics = FakeAnalyticsRepository();
+        final r = await _Rig.open(analytics: analytics);
+        r.now.advance(const Duration(seconds: 5));
+        r.cubit.demoToggle();
+        r.cubit.demoToggle();
+        final voz = analytics.eventsNamed('aula_voz_acao');
+        expect(voz.map((e) => e.params['acao']), ['pausa', 'retoma']);
+        expect(voz.first.params['etapa'], 'teoria');
+        expect(voz.first.params['instante_s'], 5);
+        expect(voz.first.params['capitulo_id'], _partId);
+      });
+
+      test('↻ e ⏮ na demonstração saem como repetir e voltar_lance', () async {
+        final analytics = FakeAnalyticsRepository();
+        final r = await _Rig.open(stage: 1, analytics: analytics);
+        await r.elapse();
+        await r.elapse();
+        r.cubit.demoStepBack();
+        await r.cubit.demoRepeat();
+        final voz = analytics.eventsNamed('aula_voz_acao');
+        expect(voz.map((e) => e.params['acao']), ['voltar_lance', 'repetir']);
+        expect(voz.every((e) => e.params['etapa'] == 'demonstracao'), isTrue);
+      });
+
       test('o tempo em segundo plano não conta no tempo da etapa', () async {
         final analytics = FakeAnalyticsRepository();
         final r = await _Rig.open(analytics: analytics);

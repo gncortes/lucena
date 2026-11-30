@@ -1220,9 +1220,9 @@ abstract final class AnalyticsEvents {
     'dicas': dicas,
   });
 
-  /// Um toque nos controles da voz da aula em vídeo. `acao`:
-  /// `pausa|retoma|voltar_10|avancar_10|repetir|velocidade|arrastar|`
-  /// `legenda_on|legenda_off`; [instante] é o ponto da etapa; [velocidade]
+  /// Um toque nos controles da voz (demonstração ou aula em vídeo). `acao`:
+  /// `pausa|retoma|voltar_10|avancar_10|voltar_lance|repetir|velocidade|`
+  /// `arrastar|legenda_on|legenda_off`; [instante] é o ponto da etapa; [velocidade]
   /// sai em centésimos (`100` = 1×); `voz`: `pronta|sem_voz|baixando`.
   static AnalyticsEvent aulaVozAcao({
     required String curso,

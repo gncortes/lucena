@@ -294,6 +294,26 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
     );
   }
 
+  /// Tempo ativo da etapa aberta (sem o segundo plano).
+  Duration get _stageElapsed =>
+      _now().difference(_stageStart ?? _now()) - _stageAway;
+
+  /// `aula_voz_acao` nos controles da demonstração (toque da pessoa).
+  void _logVoz(String acao) {
+    final index = _stageOpen;
+    if (index == null) return;
+    _log(
+      AnalyticsEvents.aulaVozAcao(
+        curso: _lessonKind,
+        aulaId: lessonId,
+        capituloId: partId,
+        etapa: _etapa(index),
+        acao: acao,
+        instante: _stageElapsed,
+      ),
+    );
+  }
+
   /// `aula_etapa_fim` quando a pessoa conclui a etapa aberta (segue para a
   /// próxima ou fecha a parte). Voltar a uma etapa anterior não a conclui.
   void _logStageEnd() {
@@ -307,7 +327,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
         capituloId: partId,
         etapa: _etapa(index),
         etapaN: index + 1,
-        tempo: _now().difference(_stageStart ?? _now()) - _stageAway,
+        tempo: _stageElapsed,
         exercicios: _chapterExercises - _stageExercisesAt,
         erros: _chapterErrors - _stageErrorsAt,
         dicas: _chapterHints - _stageHintsAt,
@@ -1141,6 +1161,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   /// ⏸/▶: pausa onde está ou retoma de onde parou.
   void demoToggle() {
     if (state.demo?.ended != false) return;
+    _logVoz(_demoPlaying ? 'pausa' : 'retoma');
     if (_demoPlaying) {
       _demoPause();
     } else {
@@ -1180,6 +1201,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   /// ↻: recomeça a demonstração do exemplo, andando.
   Future<void> demoRepeat() async {
     if (!_inDemo) return;
+    _logVoz('repetir');
     _history.removeWhere(
       (f) =>
           f.state.stageIndex == _stage && f.state.exampleIndex == _exampleIndex,
@@ -1206,6 +1228,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
     if (!_inDemo) return;
     final index = _stepBackIndex(state.fen);
     if (index < 0) return;
+    _logVoz('voltar_lance');
     _demoPause();
     final frame = _history[index];
     // O quadro que chegou à posição atual diz o lance que a desfaz.
