@@ -20,13 +20,14 @@ String launchLocation({
   Uri? uri,
   bool boardControlsOpen = false,
   bool consentPending = false,
+  bool videoLessons = false,
 }) {
   final lesson = showSchool ? school.ongoing : null;
   final endgameLesson = endgames.ongoing;
   final exercise = endgames.openExercise;
   bool visible(String id) => visibleEndgameLessons?.contains(id) ?? true;
   if (uri != null) {
-    final route = Routes.appLink(uri);
+    final route = Routes.appLink(uri, videoLessons: videoLessons);
     if (route != null) return route;
   }
   if (link != null) return Routes.challenge(link);

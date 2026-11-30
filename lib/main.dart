@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'config/ambiente.dart';
 import 'config/app_providers.dart';
 import 'config/dependencies.dart';
 import 'config/launch_inputs.dart';
@@ -225,6 +226,7 @@ class _LucenaAppState extends State<LucenaApp> {
           uri: destination.uri,
           showSchool: destination.showSchool,
           visibleEndgameLessons: destination.visibleEndgameLessons,
+          videoLessons: AulaVideo.ligada(),
         ),
         updateRequired: () => _update.state.required,
         refresh: Listenable.merge([_updateRefresh, _accountRefresh]),

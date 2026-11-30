@@ -32,4 +32,15 @@ void main() {
       isNull,
     );
   });
+
+  test('aula em vídeo só abre por link com a flag', () {
+    final uri = Uri.parse(
+      'https://playlucenachess.com/endgames/pilares.c1.knightFork/video?part=p1',
+    );
+    expect(
+      Routes.appLink(uri, videoLessons: true),
+      '/endgames/pilares.c1.knightFork/video?part=p1',
+    );
+    expect(Routes.appLink(uri), Routes.invalidLink);
+  });
 }

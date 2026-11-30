@@ -50,8 +50,17 @@ abstract final class Routes {
   static const invalidLink = '/invalid-link';
 
   /// Só links públicos próprios; preserva caminho e query do desafio.
-  static String? appLink(Uri uri) {
+  /// Com [videoLessons] (a flag `AulaVideo`, nunca no prod), também
+  /// `/endgames/<id>/video?part=…`, a entrada da aula em vídeo para o QA
+  /// (`adb shell am start -d …`), que ainda não tem botão.
+  static String? appLink(Uri uri, {bool videoLessons = false}) {
     if (!AppLinks.isOwn(uri)) return null;
+    if (videoLessons && RegExp(r'^/endgames/[^/]+/video$').hasMatch(uri.path)) {
+      return Uri(
+        path: uri.path,
+        query: uri.hasQuery ? uri.query : null,
+      ).toString();
+    }
     if (uri.path == '/dia' ||
         uri.path == '/dia/' ||
         uri.path == '/daily' ||
