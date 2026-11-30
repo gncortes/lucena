@@ -30,6 +30,12 @@ enum Ambiente {
   };
 }
 
+/// A região das Cloud Functions do lucena-backend (`REGIAO` em
+/// `src/comum/config.ts`). Sem ela o `cloud_functions` chama `us-central1`.
+abstract final class FunctionsRegiao {
+  static const regiao = 'southamerica-east1';
+}
+
 /// O Firebase Emulator Suite para o QA (`--dart-define=FIREBASE_EMULADOR=true`),
 /// desligado por padrão e nunca no `prod`. O emulador Android enxerga o
 /// computador em [host]. As portas são as do `firebase.json`. O app usa o

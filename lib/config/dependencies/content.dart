@@ -82,7 +82,9 @@ class ContentDependencies {
   /// As Functions da voz: as do emulador com `VOZ_LOCAL` (ou o emulador do
   /// Firebase ligado), fora de produção.
   static FirebaseFunctions _voiceFunctions() {
-    final functions = FirebaseFunctions.instance;
+    final functions = FirebaseFunctions.instanceFor(
+      region: FunctionsRegiao.regiao,
+    );
     if (VozLocal.ligada() && !_voiceEmulator) {
       _voiceEmulator = true;
       functions.useFunctionsEmulator(
