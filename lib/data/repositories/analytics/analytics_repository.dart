@@ -323,6 +323,7 @@ class ServiceAnalyticsRepository implements AnalyticsRepository {
       accepted: accepted,
       version: CourseConsent.currentVersion,
       at: now(),
+      origin: origem,
     );
     await _preferences.setString(
       courseConsentKey,

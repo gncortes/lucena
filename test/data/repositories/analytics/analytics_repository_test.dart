@@ -270,6 +270,7 @@ void main() {
       expect(saved?.accepted, isTrue);
       expect(saved?.version, CourseConsent.currentVersion);
       expect(saved?.at, DateTime.utc(2026, 12, 1, 9));
+      expect(saved?.origin, 'curso');
     });
 
     test('recusar depois de aceitar apaga o id e bloqueia o curso', () async {
