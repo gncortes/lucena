@@ -37,4 +37,16 @@ class DeviceVideoInterruptionsRepository
     );
     return controller.stream;
   }
+
+  @override
+  Stream<void> get resumes {
+    late final StreamController<void> controller;
+    AppLifecycleListener? listener;
+    controller = StreamController<void>(
+      onListen: () =>
+          listener = AppLifecycleListener(onResume: () => controller.add(null)),
+      onCancel: () => listener?.dispose(),
+    );
+    return controller.stream;
+  }
 }

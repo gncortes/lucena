@@ -20,4 +20,9 @@ enum VideoInterruption {
 /// O view model assina [interruptions] ao abrir e cancela no `close`.
 abstract interface class VideoInterruptionsRepository {
   Stream<VideoInterruption> get interruptions;
+
+  /// O app voltou para a tela (`resumed`): a aula relê o estado da voz (um
+  /// download pode ter terminado ou morrido em segundo plano). Não toca nem
+  /// baixa nada sozinha.
+  Stream<void> get resumes;
 }

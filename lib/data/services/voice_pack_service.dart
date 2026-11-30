@@ -62,11 +62,22 @@ class VoicePackService {
     required this.source,
     required this.objects,
     required this.directory,
+    this.freeBytes,
   });
 
   final VoiceReleaseSource source;
   final VoiceObjectDownload objects;
   final Future<Directory> Function() directory;
+
+  /// O espaço livre no disco da pasta (nulo: não se sabe, baixa sem checar).
+  final Future<int?> Function(String path)? freeBytes;
+
+  /// A folga sobre os `bytes` da liberação antes de baixar (10%).
+  static const spaceMargin = 1.1;
+
+  /// Falas em uso por um tocador (`idioma/voz/chave` → quantos seguram): a
+  /// coleta não as apaga, mesmo fora de toda marca, até serem soltas.
+  final _held = <String, int>{};
 
   static const maxManifestBytes = 1 << 20;
   static const maxPackBytes = 64 << 20;
@@ -112,6 +123,10 @@ class VoicePackService {
       json = jsonDecode(utf8.decode(raw));
     } on FormatException {
       throw corrupt;
+    }
+    // Formato mais novo que o app: tentar de novo não resolve, só atualizar.
+    if (json is Map && json['formato'] is int && (json['formato'] as int) > 2) {
+      throw const VoicePackException('unsupported');
     }
     if (json is! Map ||
         json['formato'] != 2 ||
@@ -215,21 +230,46 @@ class VoicePackService {
     }
   }
 
-  Future<bool> _hasLine(String language, String voice, VoiceLine line) async {
+  /// A fala está no disco com o tamanho do manifesto; com [verify], também
+  /// com o SHA-256 (leitura local: arquivo do mesmo tamanho e outro conteúdo,
+  /// como outro bitrate ou estragado, conta como faltando).
+  Future<bool> _hasLine(
+    String language,
+    String voice,
+    VoiceLine line, {
+    bool verify = false,
+  }) async {
     final file = await _line(language, voice, line.key);
-    return await file.exists() && await file.length() == line.len;
+    if (!await file.exists() || await file.length() != line.len) return false;
+    if (!verify) return true;
+    return sha256.convert(await file.readAsBytes()).toString() == line.sha256;
   }
 
-  Future<bool> _complete(VoiceManifest manifest) async {
+  Future<bool> _complete(VoiceManifest manifest, {bool verify = false}) async {
     for (final lesson in manifest.lessons) {
       for (final line in lesson.lines) {
-        if (!await _hasLine(manifest.language, manifest.voice, line)) {
+        if (!await _hasLine(
+          manifest.language,
+          manifest.voice,
+          line,
+          verify: verify,
+        )) {
           return false;
         }
       }
     }
     return true;
   }
+
+  /// O manifesto que o capítulo tem no aparelho: a marca de pronto ou, no
+  /// meio do download, a pendente.
+  Future<VoiceManifest?> _current(
+    String language,
+    String voice,
+    String chapter,
+  ) async =>
+      await _read(await _marker(language, voice, chapter)) ??
+      await _read(await _pending(language, voice, chapter));
 
   /// O capítulo está completo no aparelho: a marca gravada e cada fala com o
   /// tamanho do manifesto (o hash foi conferido ao cortar).
@@ -239,26 +279,58 @@ class VoicePackService {
     return manifest != null && await _complete(manifest);
   }
 
-  /// Os capítulos com a marca de pronto para [language] e [voice].
+  /// Os capítulos com voz no aparelho para [language] e [voice]: com a marca
+  /// de pronto ou só com a pendente (download interrompido ou abandonado,
+  /// que a arrumação também pode tirar).
   Future<Set<String>> chapters(String language, String voice) async {
     final dir = Directory('${(await _root()).path}/capitulos');
     if (!await dir.exists()) return {};
     final prefix = '$language.$voice.';
+    String? chapter(String name) {
+      if (!name.startsWith(prefix)) return null;
+      for (final suffix in ['.json', '.json.pendente']) {
+        if (name.endsWith(suffix)) {
+          return name.substring(prefix.length, name.length - suffix.length);
+        }
+      }
+      return null;
+    }
+
     return {
       await for (final e in dir.list())
-        if (e is File)
-          if (e.uri.pathSegments.last case final name
-              when name.startsWith(prefix) && name.endsWith('.json'))
-            name.substring(prefix.length, name.length - '.json'.length),
+        if (e is File) ?chapter(e.uri.pathSegments.last),
     };
   }
 
+  /// As falas da lição [lessonId] estão todas no disco (cortadas e
+  /// conferidas), mesmo com o resto do capítulo ainda baixando: a aula dela
+  /// já pode tocar.
+  Future<bool> lessonReady(
+    String language,
+    String voice,
+    String chapter,
+    String lessonId,
+  ) async {
+    _checkIds(language, voice, chapter);
+    final manifest = await _current(language, voice, chapter);
+    if (manifest == null) return false;
+    for (final lesson in manifest.lessons) {
+      if (lesson.id != lessonId) continue;
+      for (final line in lesson.lines) {
+        if (!await _hasLine(language, voice, line)) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
   /// Baixa (ou atualiza) a voz do capítulo pela `liberarVoz`: confere o
-  /// manifesto, baixa por lição ([firstLesson] primeiro) só o pacote das
-  /// lições com falas faltando, corta e confere cada fala, apaga o pacote e
-  /// grava a marca no fim. Com a marca do mesmo manifesto e tudo no lugar,
-  /// não baixa nada. [progress] recebe (lições prontas, total). Lança
-  /// [VoicePackException].
+  /// espaço livre, o manifesto, baixa por lição ([firstLesson] primeiro) só o
+  /// pacote das lições com falas faltando (ou com outro SHA-256), corta e
+  /// confere cada fala, apaga o pacote e grava a marca no fim. Com a marca do
+  /// mesmo manifesto e tudo no lugar, não baixa nada. URL vencida (403) pede
+  /// outra liberação uma vez. [progress] recebe (lições prontas, total).
+  /// Lança [VoicePackException].
   Future<void> install(
     String language,
     String voice,
@@ -288,22 +360,44 @@ class VoicePackService {
     String? firstLesson,
     void Function(int done, int total)? progress,
   ) async {
-    final release = await source.release(
-      chapter: chapter,
-      language: language,
-      voice: voice,
-    );
+    Future<VoiceRelease> fresh() =>
+        source.release(chapter: chapter, language: language, voice: voice);
+    var release = await fresh();
+    // URL de 15 min vencida no meio (403): pede outra liberação uma vez por
+    // objeto; vencida de novo é rede.
+    Future<Uint8List> get(String Function(VoiceRelease) url, int limit) async {
+      try {
+        return await objects.get(url(release), limit: limit);
+      } on VoicePackException catch (error) {
+        if (error.kind != 'expired') rethrow;
+      }
+      release = await fresh();
+      try {
+        return await objects.get(url(release), limit: limit);
+      } on VoicePackException catch (error) {
+        if (error.kind == 'expired') {
+          throw const VoicePackException('network');
+        }
+        rethrow;
+      }
+    }
+
     final marker = await _marker(language, voice, chapter);
     if (await marker.exists() &&
         sha256.convert(await marker.readAsBytes()).toString() ==
             release.manifest.sha256) {
       final current = await _read(marker);
-      if (current != null && await _complete(current)) return;
+      if (current != null && await _complete(current, verify: true)) return;
     }
-    final raw = await objects.get(
-      release.manifest.url,
-      limit: maxManifestBytes,
-    );
+    // Sem espaço para o capítulo (com folga): falha antes de gravar nada.
+    final space = freeBytes;
+    if (space != null && release.bytes > 0) {
+      final free = await space((await directory()).path);
+      if (free != null && free < release.bytes * spaceMargin) {
+        throw const VoicePackException('storage');
+      }
+    }
+    final raw = await get((r) => r.manifest.url, maxManifestBytes);
     if (raw.length != release.manifest.bytes ||
         sha256.convert(raw).toString() != release.manifest.sha256) {
       throw const VoicePackException('corrupt');
@@ -328,10 +422,17 @@ class VoicePackService {
     for (final lesson in lessons) {
       final missing = [
         for (final line in lesson.lines)
-          if (!await _hasLine(language, voice, line)) line,
+          if (!await _hasLine(language, voice, line, verify: true)) line,
       ];
       if (missing.isNotEmpty) {
-        final pack = await _fetchPack(lesson, release.packs);
+        final pack = await _fetchPack(
+          lesson,
+          (limit) => get((r) {
+            final url = r.packs[lesson.packSha];
+            if (url == null) throw const VoicePackException('corrupt');
+            return url;
+          }, limit),
+        );
         for (final line in missing) {
           final bytes = Uint8List.sublistView(
             pack,
@@ -356,16 +457,14 @@ class VoicePackService {
   /// se confere; senão, baixado pela URL liberada.
   Future<Uint8List> _fetchPack(
     VoiceLesson lesson,
-    Map<String, String> urls,
+    Future<Uint8List> Function(int limit) download,
   ) async {
     final file = await _pack(lesson.packSha);
     if (await file.exists() && await file.length() == lesson.packBytes) {
       final kept = await file.readAsBytes();
       if (sha256.convert(kept).toString() == lesson.packSha) return kept;
     }
-    final url = urls[lesson.packSha];
-    if (url == null) throw const VoicePackException('corrupt');
-    final bytes = await objects.get(url, limit: maxPackBytes);
+    final bytes = await download(maxPackBytes);
     if (bytes.length != lesson.packBytes ||
         sha256.convert(bytes).toString() != lesson.packSha) {
       throw const VoicePackException('corrupt');
@@ -381,19 +480,42 @@ class VoicePackService {
     await part.rename(file.path);
   }
 
-  /// Os tempos de cada fala do capítulo instalado, pela chave do áudio;
-  /// vazio sem o capítulo. Fala sem `ms` fica de fora (tempo estimado).
+  /// Os tempos de cada fala do capítulo, pela chave do áudio: todas com o
+  /// capítulo instalado; no meio do download, só as que já estão no disco
+  /// (a lição pronta toca antes das outras). Fala sem `ms` fica de fora
+  /// (tempo estimado).
   Future<Map<String, VoiceClip>> clips(
     String language,
     String voice,
     String chapter,
   ) async {
-    if (!await installed(language, voice, chapter)) return const {};
-    final manifest = await _read(await _marker(language, voice, chapter));
+    _checkIds(language, voice, chapter);
+    final manifest = await _current(language, voice, chapter);
+    if (manifest == null) return const {};
+    final whole = await installed(language, voice, chapter);
     return {
-      for (final lesson in manifest?.lessons ?? const <VoiceLesson>[])
-        for (final line in lesson.lines) line.key: ?line.clip,
+      for (final lesson in manifest.lessons)
+        for (final line in lesson.lines)
+          if (whole || await _hasLine(language, voice, line))
+            line.key: ?line.clip,
     };
+  }
+
+  /// O caminho no disco do áudio `audio/<idioma>/<voz>/<chave>.opus` de uma
+  /// fala que o manifesto do capítulo (pronto ou pendente) cita, ou nulo se
+  /// não está lá.
+  Future<String?> chapterFile(String chapter, String path) async {
+    final match = _audioPath.firstMatch(path);
+    if (match == null) return null;
+    final (language, voice, key) = (match[1]!, match[2]!, match[3]!);
+    _checkIds(language, voice, chapter);
+    final manifest = await _current(language, voice, chapter);
+    final line = manifest?.lessons
+        .expand((l) => l.lines)
+        .where((l) => l.key == key)
+        .firstOrNull;
+    if (line == null || !await _hasLine(language, voice, line)) return null;
+    return (await _line(language, voice, key)).path;
   }
 
   /// O caminho no disco do áudio `audio/<idioma>/<voz>/<chave>.opus`, ou
@@ -403,6 +525,26 @@ class VoicePackService {
     if (match == null) return null;
     final file = await _line(match[1]!, match[2]!, match[3]!);
     return await file.exists() ? file.path : null;
+  }
+
+  /// Segura a fala de [path] (`audio/<idioma>/<voz>/<chave>.opus`) para um
+  /// tocador: a coleta não a apaga até [unhold].
+  void hold(String path) {
+    if (_heldId(path) case final id?) _held[id] = (_held[id] ?? 0) + 1;
+  }
+
+  /// Solta a fala segurada por [hold]; a próxima coleta a leva, se nenhuma
+  /// marca a cita.
+  void unhold(String path) {
+    final id = _heldId(path);
+    if (id == null) return;
+    final count = (_held[id] ?? 0) - 1;
+    count > 0 ? _held[id] = count : _held.remove(id);
+  }
+
+  static String? _heldId(String path) {
+    final match = _audioPath.firstMatch(path);
+    return match == null ? null : '${match[1]}/${match[2]}/${match[3]}';
   }
 
   /// Tira a voz do capítulo (a marca e, pela coleta, as falas que só ele
@@ -479,7 +621,7 @@ class VoicePackService {
         final id = rel.endsWith('.opus')
             ? rel.substring(0, rel.length - '.opus'.length)
             : rel;
-        if (!keep.contains(id)) await e.delete();
+        if (!keep.contains(id) && !_held.containsKey(id)) await e.delete();
       }
     }
 

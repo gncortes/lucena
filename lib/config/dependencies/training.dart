@@ -13,6 +13,7 @@ import '../../data/repositories/training/training_endgame_content.dart';
 import '../../data/repositories/training/training_learning_bridge.dart';
 import '../../data/services/lesson_content_service.dart';
 import '../../data/services/lesson_package_index.dart';
+import '../../data/services/network_kind_service.dart';
 import '../../domain/models/training/school_training_resources.dart';
 import '../../domain/models/training/training_course_config.dart';
 import '../../domain/use_cases/training/training_analytics.dart';
@@ -93,11 +94,15 @@ class TrainingDependencies {
       },
     );
     // A voz baixada: ao abrir um capítulo, sai a dos concluídos e a dos que
-    // não são ele nem o seguinte; depois baixa (ou atualiza) a dele.
+    // não são ele nem o seguinte; depois baixa (ou atualiza) a dele e, pronta,
+    // pré-carrega a do seguinte.
     final voiceHousekeeping = LessonVoiceHousekeeping(
       content.lessonVoice,
       courseTraining,
       courses: [for (final config in activeTrainingCourses) config.course],
+      // Sem connectivity_plus (aguarda o ok do Gabriel), a rede é sempre
+      // "desconhecida" e a pré-carga do capítulo seguinte não roda.
+      network: const UnknownNetworkKindService(),
     );
     return TrainingDependencies._(
       voiceHousekeeping: voiceHousekeeping,
@@ -110,10 +115,8 @@ class TrainingDependencies {
       ),
       courseDownloads: CourseDownloadRepository(
         content.packages,
-        voice: (chapterId) async {
-          await voiceHousekeeping.run(openChapter: chapterId);
-          return content.lessonVoice.download(chapterId);
-        },
+        voice: voiceHousekeeping.open,
+        prefetchVoice: voiceHousekeeping.prefetchNext,
         openingProfile: () async =>
             (await courseTraining.load(TrainingCourseConfig.pilares.course))
                 .openingProfile,

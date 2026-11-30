@@ -13,4 +13,12 @@ class FakeVideoInterruptionsRepository implements VideoInterruptionsRepository {
   bool get hasListener => _controller.hasListener;
 
   void emit(VideoInterruption interruption) => _controller.add(interruption);
+
+  final _resumes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get resumes => _resumes.stream;
+
+  /// O app volta para a tela.
+  void resume() => _resumes.add(null);
 }

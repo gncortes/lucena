@@ -1,3 +1,4 @@
+import '../data/repositories/lesson_voice/lesson_voice_housekeeping.dart';
 import '../data/repositories/lesson_voice/lesson_voice_repository.dart';
 import '../data/services/voice_audio_service.dart';
 import 'training_lesson_scope.dart';
@@ -1356,6 +1357,8 @@ GoRouter buildRouter({
                             stage: stage,
                             language: language,
                             voice: context.read<LessonVoiceRepository?>(),
+                            housekeeping: context
+                                .read<LessonVoiceHousekeeping?>(),
                             audio: JustAudioVoiceAudioService.create,
                             buttons: {
                               'verResposta': context.l10n.lessonShowAnswer,

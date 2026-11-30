@@ -17,12 +17,14 @@ class CourseDownloadRepository {
     this.openingProfile,
     this.indexSource,
     this.voice,
+    this.prefetchVoice,
   });
   const CourseDownloadRepository.unconfigured()
     : packages = null,
       openingProfile = null,
       indexSource = null,
-      voice = null;
+      voice = null,
+      prefetchVoice = null;
   final LessonPackageService? packages;
   final Future<String> Function()? openingProfile;
   final LessonPackageIndexSource? indexSource;
@@ -30,6 +32,19 @@ class CourseDownloadRepository {
   /// Baixa a voz do capítulo (aula em vídeo) depois do texto, em segundo
   /// plano: falha não impede o capítulo; a aula mostra "Sem áudio".
   final Future<Object?> Function(String chapterId)? voice;
+
+  /// Pré-carrega, calada, a voz do capítulo seguinte a [chapterId] (só em
+  /// rede sem custo por MB; quem decide é a arrumação da voz).
+  final Future<void> Function(String chapterId)? prefetchVoice;
+
+  /// Fim do capítulo [chapterId] (E9): pré-carga da voz do seguinte. Não
+  /// lança nem espera.
+  void prefetchNextVoice(String chapterId) {
+    final prefetch = prefetchVoice;
+    if (prefetch == null) return;
+    unawaited(prefetch(chapterId).then((_) {}, onError: (Object _) {}));
+  }
+
   Future<String> _profile() async => await openingProfile?.call() ?? 'solido';
 
   String _key(TrainingCourseConfig config, String? chapterId, String profile) =>

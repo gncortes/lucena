@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import '../../../domain/models/lesson_video.dart';
 import '../../services/preferences_service.dart';
@@ -84,23 +85,27 @@ class DownloadedLessonVoiceRepository implements LessonVoiceRepository {
   }
 
   @override
-  Future<VoicePackState> download(String chapterId, {String? firstLesson}) =>
-      _running.putIfAbsent(chapterId, () async {
-        try {
-          return await _download(chapterId, firstLesson);
-        } finally {
-          unawaited(_running.remove(chapterId));
-        }
-      });
+  Future<VoicePackState> download(
+    String chapterId, {
+    String? firstLesson,
+    bool silent = false,
+  }) => _running.putIfAbsent(chapterId, () async {
+    try {
+      return await _download(chapterId, firstLesson, silent: silent);
+    } finally {
+      unawaited(_running.remove(chapterId));
+    }
+  });
 
   Future<VoicePackState> _download(
     String chapterId,
-    String? firstLesson,
-  ) async {
+    String? firstLesson, {
+    required bool silent,
+  }) async {
     final packs = _packs;
     if (packs == null) {
       const failed = VoicePackFailed(VoicePackFailure.unavailable);
-      _emit(chapterId, failed);
+      if (!silent) _emit(chapterId, failed);
       return failed;
     }
     final language = await _language();
@@ -122,19 +127,33 @@ class DownloadedLessonVoiceRepository implements LessonVoiceRepository {
       result = const VoicePackReady();
     } on VoicePackException catch (error) {
       result = VoicePackFailed(switch (error.kind) {
-        'network' => VoicePackFailure.network,
+        'network' || 'expired' => VoicePackFailure.network,
         'corrupt' => VoicePackFailure.corrupt,
         'storage' => VoicePackFailure.storage,
         'denied' => VoicePackFailure.denied,
+        'unsupported' => VoicePackFailure.unsupported,
         _ => VoicePackFailure.unavailable,
       });
-    } on Object {
+    } on FileSystemException {
       result = const VoicePackFailed(VoicePackFailure.storage);
+    } on Object {
+      // Erro que ninguém previu: conta como rede (tentar de novo pode
+      // resolver), não como falta de espaço.
+      result = const VoicePackFailed(VoicePackFailure.network);
     }
     if (ready && result is VoicePackFailed) {
       result = await packs.installed(language, voice, chapterId)
           ? const VoicePackReady()
           : result;
+    }
+    if (silent && result is VoicePackFailed) {
+      // Pré-carga calada: a falha não vira aviso; o capítulo fica como o
+      // disco diz (sem voz, ou com o que já foi cortado).
+      _last.remove(chapterId);
+      final now = await state(chapterId);
+      _emit(chapterId, now);
+      _last.remove(chapterId);
+      return result;
     }
     _emit(chapterId, result);
     return result;
@@ -171,11 +190,26 @@ class DownloadedLessonVoiceRepository implements LessonVoiceRepository {
   Future<void> collect() async => _packs?.collect();
 
   @override
+  Future<bool> lessonReady(String chapterId, String lessonId) async {
+    final packs = _packs;
+    if (packs == null) return false;
+    return packs.lessonReady(await _language(), voice, chapterId, lessonId);
+  }
+
+  @override
   Future<String?> audioFile(String chapterId, String audioPath) async {
     final packs = _packs;
     if (packs == null) return null;
-    if (await state(chapterId) is! VoicePackReady) return null;
-    return packs.file(audioPath);
+    final file = await packs.chapterFile(chapterId, audioPath);
+    if (file != null) packs.hold(audioPath);
+    return file;
+  }
+
+  @override
+  Future<void> releaseAudio(Iterable<String> audioPaths) async {
+    final packs = _packs;
+    if (packs == null) return;
+    audioPaths.forEach(packs.unhold);
   }
 
   @override

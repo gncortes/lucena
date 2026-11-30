@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -15,6 +16,16 @@ class FakeVoiceServer implements VoiceReleaseSource, VoiceObjectDownload {
 
   /// URLs que caem sem internet.
   final failing = <String>{};
+
+  /// URLs vencidas (403) sempre; [expireOnce], só no primeiro pedido.
+  final expired = <String>{};
+  final expireOnce = <String>{};
+
+  /// URLs que só respondem quando o teste completa o [Completer].
+  final holds = <String, Completer<void>>{};
+
+  /// Erro qualquer (fora do contrato) da `liberarVoz`.
+  Object? releaseError;
 
   /// O tipo de falha da `liberarVoz` (ex.: `denied`); nulo, libera.
   String? releaseFailure;
@@ -35,6 +46,8 @@ class FakeVoiceServer implements VoiceReleaseSource, VoiceObjectDownload {
     String voice = 'viktor',
     Map<String, String> lineSha = const {},
     int version = 1,
+    int format = 2,
+    Object? kbps = 24,
   }) {
     final packs = <String, String>{};
     final lessonUrls = <String, String>{};
@@ -70,11 +83,11 @@ class FakeVoiceServer implements VoiceReleaseSource, VoiceObjectDownload {
     final manifest = Uint8List.fromList(
       utf8.encode(
         jsonEncode({
-          'formato': 2,
+          'formato': format,
           'capitulo': chapter,
           'idioma': language,
           'voz': voice,
-          'kbps': 24,
+          'kbps': ?kbps,
           'licoes': manifestLessons,
         }),
       ),
@@ -84,7 +97,9 @@ class FakeVoiceServer implements VoiceReleaseSource, VoiceObjectDownload {
     objects[url] = manifest;
     _releases['$language/$voice/$chapter'] = (
       version: version,
-      bytes: 0,
+      bytes: [
+        for (final l in manifestLessons) (l['pacote']! as Map)['bytes'] as int,
+      ].fold(0, (a, b) => a + b),
       manifest: (sha256: manifestSha, bytes: manifest.length, url: url),
       packs: packs,
     );
@@ -98,6 +113,7 @@ class FakeVoiceServer implements VoiceReleaseSource, VoiceObjectDownload {
     required String voice,
   }) async {
     releases++;
+    if (releaseError case final error?) throw error;
     if (releaseFailure case final kind?) throw VoicePackException(kind);
     final release = _releases['$language/$voice/$chapter'];
     if (release == null) throw const VoicePackException('unavailable');
@@ -107,7 +123,11 @@ class FakeVoiceServer implements VoiceReleaseSource, VoiceObjectDownload {
   @override
   Future<Uint8List> get(String url, {required int limit}) async {
     requests.add(url);
+    if (holds[url] case final hold?) await hold.future;
     if (failing.contains(url)) throw const VoicePackException('network');
+    if (expired.contains(url) || expireOnce.remove(url)) {
+      throw const VoicePackException('expired');
+    }
     final bytes = objects[url];
     if (bytes == null) throw const VoicePackException('unavailable');
     if (bytes.length > limit) throw const VoicePackException('corrupt');

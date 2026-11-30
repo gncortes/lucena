@@ -12,6 +12,7 @@ import '../../data/repositories/training/training_school_content.dart';
 import '../../data/services/lesson_content_service.dart';
 import '../../data/services/firebase/voice_release_firebase.dart';
 import '../../data/services/lesson_package_service.dart';
+import '../../data/services/storage_space_service.dart';
 import '../../data/services/voice_pack_service.dart';
 import '../ambiente.dart';
 import '../build_flags.dart';
@@ -56,6 +57,7 @@ class ContentDependencies {
               source: FirebaseVoiceReleaseSource(_voiceFunctions),
               objects: HttpVoiceObjectDownload(),
               directory: getApplicationSupportDirectory,
+              freeBytes: const StorageSpaceService().freeBytes,
             )
           : null,
       core.preferences,

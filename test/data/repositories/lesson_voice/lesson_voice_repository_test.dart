@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:lucena/data/repositories/lesson_voice/lesson_voice_repository.dart';
 import 'package:lucena/data/repositories/lesson_voice/lesson_voice_repository_downloaded.dart';
 import 'package:lucena/data/services/preferences_service.dart';
@@ -32,18 +35,22 @@ void main() {
   late FakeVoiceServer server;
   late Map<String, String> packUrl;
 
-  VoicePackService service() => VoicePackService(
-    source: server,
-    objects: server,
-    directory: () async => dir,
-  );
-
-  DownloadedLessonVoiceRepository repository({bool configured = true}) =>
-      DownloadedLessonVoiceRepository(
-        configured ? service() : null,
-        PreferencesService(),
-        language: () async => 'pt',
+  VoicePackService service({Future<int?> Function(String path)? freeBytes}) =>
+      VoicePackService(
+        source: server,
+        objects: server,
+        directory: () async => dir,
+        freeBytes: freeBytes,
       );
+
+  DownloadedLessonVoiceRepository repository({
+    bool configured = true,
+    Future<int?> Function(String path)? freeBytes,
+  }) => DownloadedLessonVoiceRepository(
+    configured ? service(freeBytes: freeBytes) : null,
+    PreferencesService(),
+    language: () async => 'pt',
+  );
 
   File line(String key) => File('${dir.path}/voz/fala/pt/viktor/$key.opus');
   File marker(String chapter) =>
@@ -274,6 +281,196 @@ void main() {
     await repo.download('c1');
     await line(_b).delete();
     expect(await repo.state('c1'), const VoicePackMissing());
+  });
+
+  group('gaps do po-produto (30/11)', () {
+    test(
+      'V1: a lição pedida fica pronta e toca antes das outras chegarem',
+      () async {
+        final repo = repository();
+        final hold = server.holds[packUrl['c1.a']!] = Completer<void>();
+        final states = <VoicePackState>[];
+        final sub = repo.watch('c1').listen(states.add);
+        final done = repo.download('c1', firstLesson: 'c1.b');
+        while (!states.contains(const VoicePackDownloading(1, 2))) {
+          await pumpEventQueue();
+        }
+        expect(await repo.lessonReady('c1', 'c1.b'), isTrue);
+        expect(await repo.lessonReady('c1', 'c1.a'), isFalse);
+        expect(await repo.audioFile('c1', _audio(_c)), isNotNull);
+        expect(await repo.audioFile('c1', _audio(_a)), isNull);
+        final clips = await repo.clips('c1');
+        expect(clips.keys, contains(_c));
+        expect(clips.keys, isNot(contains(_a)));
+        hold.complete();
+        expect(await done, const VoicePackReady());
+        await sub.cancel();
+      },
+    );
+
+    test('V2: fala em uso que a atualização tira fica até a aula soltar; '
+        'a coleta seguinte a leva', () async {
+      final repo = repository();
+      await repo.download('c1');
+      final playing = (await repo.audioFile('c1', _audio(_c)))!;
+      const changed = '00000000000000c1';
+      server.publish('c1', {
+        ..._c1(),
+        'c1.b': {
+          changed: [9, 9],
+        },
+      });
+      expect(await repo.download('c1'), const VoicePackReady());
+      expect(File(playing).existsSync(), isTrue);
+      await repo.releaseAudio([_audio(_c)]);
+      await repo.collect();
+      expect(File(playing).existsSync(), isFalse);
+    });
+
+    test(
+      'V3: erro fora do contrato vira rede (não espaço); sem direito, '
+      'indisponível e formato novo não se resolvem tentando de novo',
+      () async {
+        server.releaseError = StateError('fora do contrato');
+        expect(
+          await repository().download('c1'),
+          const VoicePackFailed(VoicePackFailure.network),
+        );
+        expect(VoicePackFailure.network.retryable, isTrue);
+        expect(VoicePackFailure.storage.retryable, isTrue);
+        expect(VoicePackFailure.corrupt.retryable, isTrue);
+        expect(VoicePackFailure.denied.retryable, isFalse);
+        expect(VoicePackFailure.unavailable.retryable, isFalse);
+        expect(VoicePackFailure.unsupported.retryable, isFalse);
+      },
+    );
+
+    test(
+      'V4: URL vencida no 2º pacote renova a liberação uma vez e termina',
+      () async {
+        server.expireOnce.add(packUrl['c1.b']!);
+        expect(await repository().download('c1'), const VoicePackReady());
+        expect(server.releases, 2);
+      },
+    );
+
+    test(
+      'V4: URL que vence de novo depois de renovada falha como rede',
+      () async {
+        server.expired.add(packUrl['c1.b']!);
+        expect(
+          await repository().download('c1'),
+          const VoicePackFailed(VoicePackFailure.network),
+        );
+      },
+    );
+
+    test('V4: 403 do R2 é URL vencida; 404, indisponível', () async {
+      final download = HttpVoiceObjectDownload(
+        client: MockClient(
+          (request) async => http.Response(
+            '',
+            request.url.path.endsWith('vencida') ? 403 : 404,
+          ),
+        ),
+      );
+      await expectLater(
+        download.get('https://r2.teste/vencida', limit: 10),
+        throwsA(
+          isA<VoicePackException>().having((e) => e.kind, 'kind', 'expired'),
+        ),
+      );
+      await expectLater(
+        download.get('https://r2.teste/sumiu', limit: 10),
+        throwsA(
+          isA<VoicePackException>().having(
+            (e) => e.kind,
+            'kind',
+            'unavailable',
+          ),
+        ),
+      );
+    });
+
+    test('V5: capítulo só com o .pendente conta como instalado (a arrumação '
+        'pode tirá-lo)', () async {
+      server.failing.add(packUrl['c1.b']!);
+      final repo = repository();
+      await repo.download('c1');
+      expect(marker('c1').existsSync(), isFalse);
+      expect(await repo.installedChapters(), {'c1'});
+      await repo.remove('c1');
+      expect(await repo.installedChapters(), isEmpty);
+      expect(line(_a).existsSync(), isFalse);
+    });
+
+    test('V6: sem espaço para o capítulo falha como espaço antes de baixar, '
+        'sem gravar nada', () async {
+      final repo = repository(freeBytes: (_) async => 1);
+      expect(
+        await repo.download('c1'),
+        const VoicePackFailed(VoicePackFailure.storage),
+      );
+      expect(server.requests, isEmpty);
+      expect(Directory('${dir.path}/voz/fala').existsSync(), isFalse);
+      expect(
+        await repository(freeBytes: (_) async => 1 << 30).download('c1'),
+        const VoicePackReady(),
+      );
+    });
+
+    test('V7: manifesto de formato novo falha como não suportado, sem nova '
+        'tentativa', () async {
+      server.publish('c1', _c1(), format: 3);
+      final result = await repository().download('c1');
+      expect(result, const VoicePackFailed(VoicePackFailure.unsupported));
+      expect((result as VoicePackFailed).reason.retryable, isFalse);
+    });
+
+    test('V8: fala do mesmo tamanho e bytes diferentes é baixada de novo '
+        '(mesmo manifesto)', () async {
+      final repo = repository();
+      await repo.download('c1');
+      await line(_a).writeAsBytes([9, 9, 9]);
+      expect(await repo.download('c1'), const VoicePackReady());
+      expect(await line(_a).readAsBytes(), [1, 2, 3]);
+    });
+
+    test(
+      'V8: manifesto novo com a fala do mesmo tamanho regrava a fala',
+      () async {
+        final repo = repository();
+        await repo.download('c1');
+        server.publish('c1', {
+          'c1.a': {
+            _a: [3, 2, 1],
+            _b: [4, 5, 6],
+          },
+          'c1.b': {
+            _c: [7, 8],
+          },
+        });
+        expect(await repo.download('c1'), const VoicePackReady());
+        expect(await line(_a).readAsBytes(), [3, 2, 1]);
+      },
+    );
+
+    for (final kbps in <Object?>[12, 24, null]) {
+      test('V14: manifesto com kbps $kbps instala igual', () async {
+        server.publish('c1', _c1(), kbps: kbps);
+        expect(await repository().download('c1'), const VoicePackReady());
+      });
+    }
+
+    test('pré-carga calada que falha não deixa o capítulo em falha', () async {
+      server.releaseFailure = 'network';
+      final repo = repository();
+      expect(
+        await repo.download('c1', silent: true),
+        const VoicePackFailed(VoicePackFailure.network),
+      );
+      expect(await repo.state('c1'), const VoicePackMissing());
+    });
   });
 
   group('limpeza', () {

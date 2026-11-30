@@ -8,8 +8,10 @@ import 'package:http/http.dart' as http;
 class VoicePackException implements Exception {
   const VoicePackException(this.kind);
 
-  /// `network`, `corrupt`, `storage`, `unavailable` ou `denied` (sem direito
-  /// ao capítulo).
+  /// `network`, `corrupt`, `storage`, `unavailable`, `denied` (sem direito
+  /// ao capítulo), `unsupported` (manifesto de formato mais novo) ou
+  /// `expired` (URL pré-assinada vencida: a instalação pede outra à
+  /// `liberarVoz` uma vez e, se vencer de novo, falha como `network`).
   final String kind;
 
   @override
@@ -101,7 +103,10 @@ class HttpVoiceObjectDownload implements VoiceObjectDownload {
     } on FormatException {
       throw const VoicePackException('corrupt');
     }
-    // 403: a URL de 15 min venceu; tentar de novo pede outra à Function.
+    // 403: a URL de 15 min venceu; a instalação pede outra à Function.
+    if (response.statusCode == 403) {
+      throw const VoicePackException('expired');
+    }
     if (response.statusCode == 404) {
       throw const VoicePackException('unavailable');
     }
