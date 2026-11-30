@@ -253,6 +253,49 @@ abstract final class AnalyticsCatalog {
       'exercicio_id',
       'tempo_s',
       'seg_apos_anuncio', //
+      'etapa',
+    ],
+    // Etapas da aula (analytics-cursos): `etapa` é
+    // `teoria|demonstracao|pratica|outra`.
+    'aula_etapa_inicio': [
+      'curso',
+      'aula_id',
+      'capitulo_id',
+      'etapa',
+      'etapa_n',
+      'etapas_total',
+      'retomada',
+      'revisao',
+    ],
+    'aula_etapa_fim': [
+      'curso',
+      'aula_id',
+      'capitulo_id',
+      'etapa',
+      'etapa_n',
+      'tempo_s',
+      'exercicios',
+      'erros',
+      'dicas',
+    ],
+    // A voz da aula em vídeo e o pacote de voz (analytics-cursos).
+    'aula_voz_acao': [
+      'curso',
+      'aula_id',
+      'capitulo_id',
+      'etapa',
+      'acao',
+      'instante_s',
+      'velocidade',
+      'voz',
+    ],
+    'voz_pacote_download': [
+      'curso',
+      'capitulo_id',
+      'resultado',
+      'origem',
+      'tamanho_mb',
+      'tempo_s',
     ],
     // Catálogo de finais.
     'final_aberto': ['final_id', 'grupo', 'origem', 'tem_aula'],
@@ -1111,6 +1154,7 @@ abstract final class AnalyticsEvents {
     String? exercicioId,
     required Duration tempo,
     int? segAposAnuncio,
+    String? etapa,
   }) => _e('aula_saida', {
     'curso': curso,
     'aula_id': aulaId,
@@ -1118,6 +1162,105 @@ abstract final class AnalyticsEvents {
     'exercicio_id': exercicioId,
     'tempo_s': _s(tempo),
     'seg_apos_anuncio': segAposAnuncio,
+    'etapa': etapa,
+  });
+
+  /// A etapa do roteiro no nome do analytics: `ideia` é a teoria, `demos` a
+  /// demonstração e `pratica` a prática; outra etapa sai `outra`.
+  static String etapaDoRoteiro(String stageId) => switch (stageId) {
+    'ideia' => 'teoria',
+    'demos' => 'demonstracao',
+    'pratica' => 'pratica',
+    _ => 'outra',
+  };
+
+  /// Uma etapa da parte começou. [etapaN] conta de 1; [retomada]: abriu no
+  /// ponto salvo; [revisao]: a parte já estava concluída.
+  static AnalyticsEvent aulaEtapaInicio({
+    required String curso,
+    required String aulaId,
+    required String capituloId,
+    required String etapa,
+    required int etapaN,
+    required int etapasTotal,
+    required bool retomada,
+    required bool revisao,
+  }) => _e('aula_etapa_inicio', {
+    'curso': curso,
+    'aula_id': aulaId,
+    'capitulo_id': capituloId,
+    'etapa': etapa,
+    'etapa_n': etapaN,
+    'etapas_total': etapasTotal,
+    'retomada': _yn(retomada),
+    'revisao': _yn(revisao),
+  });
+
+  /// Uma etapa terminou (o aluno passou à seguinte ou concluiu a parte).
+  /// Erros, dicas e exercícios certos contam só os desta etapa.
+  static AnalyticsEvent aulaEtapaFim({
+    required String curso,
+    required String aulaId,
+    required String capituloId,
+    required String etapa,
+    required int etapaN,
+    required Duration tempo,
+    required int exercicios,
+    required int erros,
+    required int dicas,
+  }) => _e('aula_etapa_fim', {
+    'curso': curso,
+    'aula_id': aulaId,
+    'capitulo_id': capituloId,
+    'etapa': etapa,
+    'etapa_n': etapaN,
+    'tempo_s': _s(tempo),
+    'exercicios': exercicios,
+    'erros': erros,
+    'dicas': dicas,
+  });
+
+  /// Um toque nos controles da voz da aula em vídeo. `acao`:
+  /// `pausa|retoma|voltar_10|avancar_10|repetir|velocidade|arrastar|`
+  /// `legenda_on|legenda_off`; [instante] é o ponto da etapa; [velocidade]
+  /// sai em centésimos (`100` = 1×); `voz`: `pronta|sem_voz|baixando`.
+  static AnalyticsEvent aulaVozAcao({
+    required String curso,
+    required String aulaId,
+    required String capituloId,
+    required String etapa,
+    required String acao,
+    required Duration instante,
+    double? velocidade,
+    String? voz,
+  }) => _e('aula_voz_acao', {
+    'curso': curso,
+    'aula_id': aulaId,
+    'capitulo_id': capituloId,
+    'etapa': etapa,
+    'acao': acao,
+    'instante_s': _s(instante),
+    'velocidade': velocidade == null ? null : (velocidade * 100).round(),
+    'voz': voz,
+  });
+
+  /// O pacote de voz de um capítulo. `resultado`:
+  /// `pedido|ok|falhou|cancelado`; `origem`: `aula|curso|ajustes|auto`;
+  /// [tamanhoMb] arredondado; [tempo] do pedido ao fim (nulo no `pedido`).
+  static AnalyticsEvent vozPacoteDownload({
+    required String curso,
+    String? capituloId,
+    required String resultado,
+    required String origem,
+    int? tamanhoMb,
+    Duration? tempo,
+  }) => _e('voz_pacote_download', {
+    'curso': curso,
+    'capitulo_id': capituloId,
+    'resultado': resultado,
+    'origem': origem,
+    'tamanho_mb': tamanhoMb,
+    'tempo_s': _s(tempo),
   });
 
   // Catálogo de finais (E1.06).
