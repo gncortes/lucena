@@ -1,5 +1,6 @@
 import 'package:lucena/data/repositories/analytics/analytics_repository.dart';
 import 'package:lucena/domain/models/analytics_event.dart';
+import 'package:lucena/domain/models/course_consent.dart';
 
 /// Um Analytics que só anota: os eventos, as propriedades e as chaves.
 class FakeAnalyticsRepository implements AnalyticsRepository {
@@ -55,6 +56,27 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
     }
     optIn = enabled;
     if (enabled) events.add(AnalyticsEvents.privacidadeAnalytics(ligado: true));
+  }
+
+  /// O aceite do andamento nos cursos; nulo = não perguntado.
+  CourseConsent? course;
+
+  @override
+  Future<CourseConsent?> courseConsent() async => course;
+
+  @override
+  Future<void> setCourseConsent({
+    required bool accepted,
+    required String origem,
+  }) async {
+    course = CourseConsent(
+      accepted: accepted,
+      version: CourseConsent.currentVersion,
+      at: DateTime.utc(2026),
+    );
+    events.add(
+      AnalyticsEvents.privacidadeCurso(ligado: accepted, origem: origem),
+    );
   }
 
   @override

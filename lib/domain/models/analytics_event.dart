@@ -363,6 +363,7 @@ abstract final class AnalyticsCatalog {
     'atualizacao_acao': ['tipo', 'acao', 'via'],
     // Privacidade.
     'privacidade_analytics': ['ligado'],
+    'privacidade_curso': ['ligado', 'origem'],
     // Baixar meus dados (H-CON-21): ok, erro ou cancelado.
     'dados_baixados': ['resultado'],
     'aceite_termos': ['versao'],
@@ -1685,6 +1686,14 @@ abstract final class AnalyticsEvents {
 
   static AnalyticsEvent privacidadeAnalytics({required bool ligado}) =>
       _e('privacidade_analytics', {'ligado': _yn(ligado)});
+
+  /// A escolha do andamento nos cursos (LGPD). `origem`: `curso` (o pedido
+  /// no início do curso) ou `configuracoes`. Sai pela chave geral, sem o id
+  /// da conta: mede só quantos aceitam.
+  static AnalyticsEvent privacidadeCurso({
+    required bool ligado,
+    required String origem,
+  }) => _e('privacidade_curso', {'ligado': _yn(ligado), 'origem': origem});
 
   /// "Baixar meus dados" terminou: `ok`, `erro` ou `cancelado`.
   static AnalyticsEvent dadosBaixados({required String resultado}) =>

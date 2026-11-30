@@ -340,6 +340,7 @@ final _samples = <AnalyticsEvent>[
     via: 'play_no_app',
   ),
   AnalyticsEvents.privacidadeAnalytics(ligado: false),
+  AnalyticsEvents.privacidadeCurso(ligado: true, origem: 'curso'),
   AnalyticsEvents.dadosBaixados(resultado: 'ok'),
   AnalyticsEvents.aceiteTermos(versao: 1),
   AnalyticsEvents.screenView('/featured/:id'),
@@ -350,7 +351,7 @@ void main() {
     test('tem os eventos do app (com o treino, o funil de campanha da T84, '
         'o dados_baixados, o aceite_termos e a venda do Pilares da T85) e 3 '
         'da web, com as etapas, a voz e o pacote de voz dos cursos)', () {
-      expect(AnalyticsCatalog.app, hasLength(109));
+      expect(AnalyticsCatalog.app, hasLength(110));
       expect(AnalyticsCatalog.web, hasLength(3));
       expect(
         AnalyticsCatalog.app.keys.toSet().intersection(
