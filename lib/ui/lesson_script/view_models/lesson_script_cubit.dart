@@ -243,6 +243,10 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   /// A etapa aberta e ainda sem `aula_etapa_fim`; nula fora de etapa.
   int? _stageOpen;
   DateTime? _stageStart;
+
+  /// Tempo em segundo plano dentro da etapa aberta (sai do `tempo_s`).
+  Duration _stageAway = Duration.zero;
+  DateTime? _awaySince;
   int _stageErrorsAt = 0;
   int _stageHintsAt = 0;
   int _stageExercisesAt = 0;
@@ -269,6 +273,8 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
     if (_chapterStart == null || _chapterDone || _stageOpen == index) return;
     _stageOpen = index;
     _stageStart = _now();
+    _stageAway = Duration.zero;
+    _awaySince = null;
     _stageErrorsAt = _chapterErrors;
     _stageHintsAt = _chapterHints;
     _stageExercisesAt = _chapterExercises;
@@ -301,7 +307,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
         capituloId: partId,
         etapa: _etapa(index),
         etapaN: index + 1,
-        tempo: _now().difference(_stageStart ?? _now()),
+        tempo: _now().difference(_stageStart ?? _now()) - _stageAway,
         exercicios: _chapterExercises - _stageExercisesAt,
         erros: _chapterErrors - _stageErrorsAt,
         dicas: _chapterHints - _stageHintsAt,
@@ -1155,6 +1161,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   void pauseForBackground() {
     if (_background) return;
     _background = true;
+    _awaySince = _now();
     _demoHold();
   }
 
@@ -1162,6 +1169,9 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   void resumeFromBackground() {
     if (!_background || _leaving) return;
     _background = false;
+    final away = _awaySince;
+    if (away != null) _stageAway += _now().difference(away);
+    _awaySince = null;
     if (isClosed || state.demo?.ended != false) return;
     if (_demoPlaying) _demoRun();
     _demoEmit();

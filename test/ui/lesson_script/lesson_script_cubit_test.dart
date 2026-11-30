@@ -2078,6 +2078,18 @@ void main() {
         },
       );
 
+      test('o tempo em segundo plano não conta no tempo da etapa', () async {
+        final analytics = FakeAnalyticsRepository();
+        final r = await _Rig.open(analytics: analytics);
+        r.now.advance(const Duration(seconds: 20));
+        r.cubit.pauseForBackground();
+        r.now.advance(const Duration(seconds: 60));
+        r.cubit.resumeFromBackground();
+        await r.cubit.onAction(ScriptAction.proximaEtapa);
+        final end = analytics.eventsNamed('aula_etapa_fim').single.params;
+        expect(end['tempo_s'], 20);
+      });
+
       test('ponto salvo na demonstração: abre nela como retomada', () async {
         final analytics = FakeAnalyticsRepository();
         await _Rig.open(
