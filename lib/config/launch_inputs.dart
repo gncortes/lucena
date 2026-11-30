@@ -4,6 +4,7 @@ import '../domain/models/push_alert.dart';
 import '../domain/use_cases/resolve_launch_destination.dart';
 import '../domain/use_cases/visible_lessons.dart';
 import '../routing/routes.dart';
+import 'ambiente.dart';
 import 'dependencies.dart';
 import 'startup_tasks.dart';
 
@@ -53,7 +54,9 @@ class LaunchReader {
       fromReferrer = opened != null;
     }
     final openedInvalid =
-        opened != null && Routes.appLink(opened) == Routes.invalidLink;
+        opened != null &&
+        Routes.appLink(opened, videoLessons: AulaVideo.ligada()) ==
+            Routes.invalidLink;
     final pushed = pushOpening?.link;
     final profile = await dependencies.profileRepository.load();
     final consentUid = await dependencies.legalConsentRepository.pending();

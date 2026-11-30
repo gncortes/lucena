@@ -11,6 +11,7 @@ import '../domain/use_cases/resolve_launch_destination.dart';
 import '../routing/frentes/d2_routes.dart';
 import '../routing/push_route.dart';
 import '../routing/routes.dart';
+import 'ambiente.dart';
 import 'dependencies.dart';
 
 /// O que o app abre por cima da primeira tela: o erro do link inválido, o
@@ -77,7 +78,7 @@ class LaunchNavigation {
           _analytics.campaignOpened(Campaign.fromLessonLink(lessonLink)),
         );
       }
-      final route = Routes.appLink(uri);
+      final route = Routes.appLink(uri, videoLessons: AulaVideo.ligada());
       if (route != null) _router()?.push(route);
     });
     // Um aviso pode trazer o link de um desafio ou o de uma tela (final do
