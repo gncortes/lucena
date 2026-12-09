@@ -22,4 +22,9 @@ void main() {
     expect(Ambiente.dev.siteHost, 'dev.playlucenachess.com');
     expect(Ambiente.prod.siteHost, 'playlucenachess.com');
   });
+
+  test('as Functions ficam na região do lucena-backend', () {
+    // lucena-backend src/comum/config.ts: REGIAO (setGlobalOptions).
+    expect(FunctionsRegiao.regiao, 'southamerica-east1');
+  });
 }

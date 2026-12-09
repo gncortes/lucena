@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.StatFs
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -26,6 +27,20 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getTimeZoneId" -> result.success(java.time.ZoneId.systemDefault().id)
+                    else -> result.notImplemented()
+                }
+            }
+        // Espaço livre no disco da pasta pedida (a voz confere antes de baixar).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lucena/storage")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "freeBytes" -> result.success(
+                        try {
+                            StatFs(call.argument<String>("path") ?: filesDir.path).availableBytes
+                        } catch (e: Exception) {
+                            null
+                        }
+                    )
                     else -> result.notImplemented()
                 }
             }

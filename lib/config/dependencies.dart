@@ -3,6 +3,7 @@ import 'dart:async';
 import '../data/repositories/training/course_training_repository.dart'
     as course_training;
 import '../data/repositories/lesson_voice/lesson_voice_repository.dart';
+import '../data/repositories/lesson_voice/lesson_voice_housekeeping.dart';
 
 import 'dependencies/api_types.dart';
 import 'dependencies/normal.dart';
@@ -33,6 +34,7 @@ class Dependencies {
     required this.analysisRepository,
     this.learningAnalysisRepository,
     this.lessonVoice,
+    this.voiceHousekeeping,
     required this.gameReviewRepository,
     required this.deepAnalysisRepository,
     required this.ongoingGameRepository,
@@ -175,6 +177,9 @@ class Dependencies {
 
   /// A voz gravada das aulas (pacote por capítulo; nulo nos testes = leitura).
   final LessonVoiceRepository? lessonVoice;
+
+  /// A arrumação da voz baixada no início do app (nulo: nada a arrumar).
+  final LessonVoiceHousekeeping? voiceHousekeeping;
   final GameReviewRepository gameReviewRepository;
   final DeepAnalysisRepository deepAnalysisRepository;
   final OngoingGameRepository ongoingGameRepository;

@@ -6,6 +6,7 @@ import '../../../data/repositories/glossary/glossary_repository.dart';
 import '../../../data/repositories/school/lesson_script_repository.dart';
 import '../../../data/repositories/lesson_video/lesson_video_repository.dart';
 import '../../../data/repositories/lesson_video/video_interruptions_repository.dart';
+import '../../../data/repositories/lesson_voice/lesson_voice_housekeeping.dart';
 import '../../../data/repositories/lesson_voice/lesson_voice_repository.dart';
 import '../../../data/services/voice_audio_service.dart';
 import '../../../domain/models/character.dart';
@@ -75,6 +76,7 @@ class LessonVideoStage extends StatelessWidget {
           'linhaPrincipal': context.l10n.lessonMainLine,
         },
         voice: context.read<LessonVoiceRepository?>(),
+        housekeeping: context.read<LessonVoiceHousekeeping?>(),
         audio: JustAudioVoiceAudioService.create,
       )..start(),
       child: FutureBuilder<(String?, List<GlossaryTerm>)>(

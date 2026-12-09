@@ -38,11 +38,14 @@ void main() {
     audio = FakeVoiceAudioService();
   });
 
-  Future<LessonVideoCubit> open(FakeLessonVoiceRepository voice) async {
+  Future<LessonVideoCubit> open(
+    FakeLessonVoiceRepository voice, {
+    FakeVideoInterruptionsRepository? interruptions,
+  }) async {
     final cubit = LessonVideoCubit(
       scripts: FakeLessonScriptRepository(scriptFixture(), scriptTexts()),
       videos: FakeLessonVideoRepository(),
-      interruptions: FakeVideoInterruptionsRepository(),
+      interruptions: interruptions ?? FakeVideoInterruptionsRepository(),
       now: now,
       lessonId: chapter,
       partId: 'distant',
@@ -161,5 +164,114 @@ void main() {
     cubit.seek(cubit.state.position + const Duration(milliseconds: 500));
     expect(audio.plays.length, first + 1);
     expect(audio.plays.last.from, greaterThan(audio.plays.first.from));
+  });
+
+  group('gaps do po-produto (30/11)', () {
+    test('V10: o download de outra entrada termina com a aula aberta e a '
+        'aula passa à voz sem toque', () async {
+      final voice = FakeLessonVoiceRepository(
+        states: {chapter: const VoicePackDownloading(0, 2)},
+        clips: allClips(),
+      );
+      final cubit = await open(voice);
+      expect(cubit.state.voice, VideoVoice.downloading);
+      voice.emit(chapter, const VoicePackReady());
+      await pumpEventQueue();
+      expect(cubit.state.voice, VideoVoice.ready);
+      expect(voice.downloads, isEmpty);
+    });
+
+    test('V10: sem o pacote ao abrir, o download que chega depois também '
+        'liga a voz', () async {
+      final voice = FakeLessonVoiceRepository(clips: allClips());
+      final cubit = await open(voice);
+      expect(cubit.state.voice, VideoVoice.missing);
+      voice.emit(chapter, const VoicePackReady());
+      await pumpEventQueue();
+      expect(cubit.state.voice, VideoVoice.ready);
+    });
+
+    test('V1: a lição aberta pronta toca com o resto do capítulo ainda '
+        'baixando', () async {
+      final voice = FakeLessonVoiceRepository(
+        states: {chapter: const VoicePackDownloading(0, 2)},
+        clips: allClips(),
+      );
+      final cubit = await open(voice);
+      expect(cubit.state.voice, VideoVoice.downloading);
+      voice.readyLessons.add('$chapter.distant');
+      voice.emit(chapter, const VoicePackDownloading(1, 2));
+      await pumpEventQueue();
+      expect(cubit.state.voice, VideoVoice.ready);
+    });
+
+    test(
+      'V1: ao abrir com a lição já no aparelho, toca mesmo baixando',
+      () async {
+        final voice = FakeLessonVoiceRepository(
+          states: {chapter: const VoicePackDownloading(1, 2)},
+          clips: allClips(),
+        )..readyLessons.add('$chapter.distant');
+        final cubit = await open(voice);
+        expect(cubit.state.voice, VideoVoice.ready);
+      },
+    );
+
+    test(
+      'V3: falha sem direito fica marcada como sem nova tentativa',
+      () async {
+        final voice = FakeLessonVoiceRepository(clips: allClips())
+          ..nextDownload = const VoicePackFailed(VoicePackFailure.denied);
+        final cubit = await open(voice);
+        await cubit.downloadVoice();
+        expect(cubit.state.voice, VideoVoice.failed);
+        expect(cubit.state.voiceRetryable, isFalse);
+      },
+    );
+
+    test(
+      'volta do segundo plano: relê o estado e passa à voz sem baixar',
+      () async {
+        final interruptions = FakeVideoInterruptionsRepository();
+        final voice = FakeLessonVoiceRepository(
+          states: {chapter: const VoicePackDownloading(0, 2)},
+          clips: allClips(),
+        );
+        final cubit = await open(voice, interruptions: interruptions);
+        // O download terminou no segundo plano sem avisar quem assistia.
+        voice.states[chapter] = const VoicePackReady();
+        interruptions.resume();
+        await pumpEventQueue();
+        expect(cubit.state.voice, VideoVoice.ready);
+        expect(voice.downloads, isEmpty);
+      },
+    );
+
+    test('volta do segundo plano sem download vivo: sai de "baixando" e '
+        'oferece baixar, sem baixar sozinha', () async {
+      final interruptions = FakeVideoInterruptionsRepository();
+      final voice = FakeLessonVoiceRepository(
+        states: {chapter: const VoicePackDownloading(0, 2)},
+        clips: allClips(),
+      );
+      final cubit = await open(voice, interruptions: interruptions);
+      voice.states[chapter] = const VoicePackMissing();
+      interruptions.resume();
+      await pumpEventQueue();
+      expect(cubit.state.voice, VideoVoice.missing);
+      expect(voice.downloads, isEmpty);
+    });
+
+    test('V2: fechar a aula solta os arquivos da voz', () async {
+      final voice = FakeLessonVoiceRepository(
+        states: {chapter: const VoicePackReady()},
+        clips: allClips(),
+      );
+      final cubit = await open(voice);
+      expect(voice.held, isNotEmpty);
+      await cubit.close();
+      await pumpEventQueue();
+      expect(voice.held, isEmpty);
+    });
   });
 }

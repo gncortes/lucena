@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -9,8 +10,11 @@ import '../../data/repositories/positions/positions_repository_asset.dart';
 import '../../data/repositories/school/lesson_repository_asset.dart';
 import '../../data/repositories/training/training_school_content.dart';
 import '../../data/services/lesson_content_service.dart';
+import '../../data/services/firebase/voice_release_firebase.dart';
 import '../../data/services/lesson_package_service.dart';
+import '../../data/services/storage_space_service.dart';
 import '../../data/services/voice_pack_service.dart';
+import '../ambiente.dart';
 import '../build_flags.dart';
 import 'core.dart';
 
@@ -45,14 +49,15 @@ class ContentDependencies {
         ? source
         : LessonContentAssets(reader: packages);
     final lessons = AssetLessonRepository(lessonContent);
-    // A voz dos capítulos vem da mesma versão publicada do conteúdo.
-    const release = String.fromEnvironment('CONTENT_RELEASE');
+    // A voz dos capítulos: a `liberarVoz` libera as URLs do R2 (contrato
+    // voz-r2); com VOZ_LOCAL, a Function do emulador.
     final lessonVoice = DownloadedLessonVoiceRepository(
-      core.firebase && release.isNotEmpty
+      core.firebase
           ? VoicePackService(
-              release: release,
-              download: firebaseLessonObjectDownload,
+              source: FirebaseVoiceReleaseSource(_voiceFunctions),
+              objects: HttpVoiceObjectDownload(),
               directory: getApplicationSupportDirectory,
+              freeBytes: const StorageSpaceService().freeBytes,
             )
           : null,
       core.preferences,
@@ -75,6 +80,24 @@ class ContentDependencies {
       lessonVoice: lessonVoice,
     );
   }
+
+  /// As Functions da voz: as do emulador com `VOZ_LOCAL` (ou o emulador do
+  /// Firebase ligado), fora de produção.
+  static FirebaseFunctions _voiceFunctions() {
+    final functions = FirebaseFunctions.instanceFor(
+      region: FunctionsRegiao.regiao,
+    );
+    if (VozLocal.ligada() && !_voiceEmulator) {
+      _voiceEmulator = true;
+      functions.useFunctionsEmulator(
+        FirebaseEmulador.host,
+        FirebaseEmulador.functionsPort,
+      );
+    }
+    return functions;
+  }
+
+  static var _voiceEmulator = false;
 
   /// O índice dos pacotes publicados no Firestore (vazio: sem índice).
   static const packageIndexPath = String.fromEnvironment(

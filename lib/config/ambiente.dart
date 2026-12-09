@@ -30,11 +30,18 @@ enum Ambiente {
   };
 }
 
+/// A região das Cloud Functions do lucena-backend (`REGIAO` em
+/// `src/comum/config.ts`). Sem ela o `cloud_functions` chama `us-central1`.
+abstract final class FunctionsRegiao {
+  static const regiao = 'southamerica-east1';
+}
+
 /// O Firebase Emulator Suite para o QA (`--dart-define=FIREBASE_EMULADOR=true`),
 /// desligado por padrão e nunca no `prod`. O emulador Android enxerga o
 /// computador em [host]. As portas são as do `firebase.json`. O app usa o
-/// Auth, o Firestore e as Functions chamáveis do Treinador ([functionsPort]);
-/// as outras Functions do emulador reagem ao Firestore dele.
+/// Auth, o Firestore e as Functions chamáveis do Treinador e a `liberarVoz`
+/// ([functionsPort], ver [VozLocal]); as outras Functions do emulador reagem
+/// ao Firestore dele.
 abstract final class FirebaseEmulador {
   static const host = '10.0.2.2';
   // Outra porta só quando duas frentes sobem o Emulator Suite ao mesmo tempo
@@ -58,4 +65,19 @@ abstract final class FirebaseEmulador {
     bool define = const bool.fromEnvironment('FIREBASE_EMULADOR'),
     Ambiente? ambiente,
   }) => define && !(ambiente ?? Ambiente.atual()).isProd;
+}
+
+/// A voz das aulas pelo emulador (`--dart-define=VOZ_LOCAL=true`): a
+/// `liberarVoz` vai para as Functions do [FirebaseEmulador] (que devolvem as
+/// URLs do servidor local do `publicar_voz.py --local`, sem Cloudflare).
+/// Também liga com o emulador inteiro. Nunca no `prod`. [define],
+/// [emulador] e [ambiente] existem para o teste.
+abstract final class VozLocal {
+  static bool ligada({
+    bool define = const bool.fromEnvironment('VOZ_LOCAL'),
+    bool? emulador,
+    Ambiente? ambiente,
+  }) =>
+      (define || (emulador ?? FirebaseEmulador.ligado(ambiente: ambiente))) &&
+      !(ambiente ?? Ambiente.atual()).isProd;
 }

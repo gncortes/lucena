@@ -21,6 +21,23 @@ class FakeLessonVoiceRepository implements LessonVoiceRepository {
   /// O resultado do próximo download (padrão: pronto).
   VoicePackState nextDownload = const VoicePackReady();
   final downloads = <String>[];
+  final firstLessons = <String?>[];
+
+  /// Os downloads calados (pré-carga do próximo capítulo).
+  final silentDownloads = <String>[];
+
+  /// As lições (`<capítulo>.<parte>`) com as falas no aparelho, além das de
+  /// todo capítulo pronto.
+  final readyLessons = <String>{};
+
+  /// Os áudios entregues pelo [audioFile] e ainda não soltos.
+  final held = <String>[];
+  final removed = <String>[];
+
+  /// Capítulos só com o manifesto `.pendente` (download interrompido).
+  final pending = <String>{};
+  var collects = 0;
+  bool removeCompleted = true;
   bool on;
   final _changes = StreamController<(String, VoicePackState)>.broadcast();
 
@@ -45,25 +62,87 @@ class FakeLessonVoiceRepository implements LessonVoiceRepository {
     return out.stream;
   }
 
-  @override
-  Future<VoicePackState> download(String chapterId) async {
-    downloads.add(chapterId);
-    states[chapterId] = nextDownload;
-    _changes.add((chapterId, nextDownload));
-    return nextDownload;
+  /// Muda o estado do capítulo e avisa quem assiste (o download de outra
+  /// entrada andando ou terminando).
+  void emit(String chapterId, VoicePackState state) {
+    states[chapterId] = state;
+    _changes.add((chapterId, state));
   }
 
   @override
-  Future<String?> audioFile(String chapterId, String audioPath) async =>
-      states[chapterId] is VoicePackReady ? '/fake/$audioPath' : null;
+  Future<VoicePackState> download(
+    String chapterId, {
+    String? firstLesson,
+    bool silent = false,
+  }) async {
+    downloads.add(chapterId);
+    firstLessons.add(firstLesson);
+    if (silent) silentDownloads.add(chapterId);
+    if (silent && nextDownload is VoicePackFailed) return nextDownload;
+    emit(chapterId, nextDownload);
+    return nextDownload;
+  }
+
+  bool _hasAudio(String chapterId) =>
+      states[chapterId] is VoicePackReady ||
+      readyLessons.any((l) => l.startsWith('$chapterId.'));
+
+  @override
+  Future<bool> lessonReady(String chapterId, String lessonId) async =>
+      states[chapterId] is VoicePackReady || readyLessons.contains(lessonId);
+
+  @override
+  Future<String?> audioFile(String chapterId, String audioPath) async {
+    if (!_hasAudio(chapterId)) return null;
+    held.add(audioPath);
+    return '/fake/$audioPath';
+  }
+
+  @override
+  Future<void> releaseAudio(Iterable<String> audioPaths) async {
+    for (final path in audioPaths) {
+      held.remove(path);
+    }
+  }
 
   @override
   Future<Map<String, VoiceClip>> clips(String chapterId) async =>
-      states[chapterId] is VoicePackReady ? clipsByKey : const {};
+      _hasAudio(chapterId) ? clipsByKey : const {};
 
   @override
   Future<bool> voiceOn() async => on;
 
   @override
   Future<void> setVoiceOn({required bool on}) async => this.on = on;
+
+  @override
+  Future<Set<String>> installedChapters() async => {
+    for (final MapEntry(:key, :value) in states.entries)
+      if (value is VoicePackReady) key,
+    ...pending,
+  };
+
+  @override
+  Future<void> remove(String chapterId) async {
+    removed.add(chapterId);
+    pending.remove(chapterId);
+    emit(chapterId, const VoicePackMissing());
+  }
+
+  @override
+  Future<void> removeAll() async {
+    for (final chapterId in [...states.keys]) {
+      await remove(chapterId);
+    }
+  }
+
+  @override
+  Future<void> collect() async => collects++;
+
+  @override
+  Future<bool> removeCompletedOn() async => removeCompleted;
+
+  @override
+  Future<void> setRemoveCompleted({required bool on}) async =>
+      removeCompleted = on;
 }

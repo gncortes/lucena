@@ -27,7 +27,7 @@ final class VoicePackMissing extends VoicePackState {
   int get hashCode => (VoicePackMissing).hashCode;
 }
 
-/// Baixando: [done] de [total] arquivos.
+/// Baixando: [done] de [total] lições do capítulo.
 final class VoicePackDownloading extends VoicePackState {
   const VoicePackDownloading(this.done, this.total);
 
@@ -71,4 +71,21 @@ enum VoicePackFailure {
 
   /// O capítulo não tem voz publicada, ou a fonte não está configurada.
   unavailable,
+
+  /// A conta não tem direito ao capítulo (`permission-denied` da
+  /// `liberarVoz`): curso não comprado ou sem conta.
+  denied,
+
+  /// O manifesto é de um formato mais novo que este app lê: só atualizar o
+  /// app resolve.
+  unsupported;
+
+  /// Tentar de novo pode resolver (rede, arquivo estragado, espaço). Sem
+  /// direito, sem voz publicada ou formato novo, não: nada tenta de novo
+  /// sozinho, e a faixa não deve oferecer só "Tentar novamente" (texto por
+  /// causa fica para o canvas).
+  bool get retryable => switch (this) {
+    network || corrupt || storage => true,
+    unavailable || denied || unsupported => false,
+  };
 }

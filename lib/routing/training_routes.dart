@@ -415,6 +415,7 @@ void _lesson(
             .catchError((Object _) {}),
       );
     }
+    context.read<CourseDownloadRepository>().prefetchNextVoice(lesson.groupId);
   }
   final destination = Uri(
     path:

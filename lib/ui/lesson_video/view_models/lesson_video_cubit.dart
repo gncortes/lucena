@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/lesson_video/lesson_video_repository.dart';
+import '../../../data/repositories/lesson_voice/lesson_voice_housekeeping.dart';
 import '../../../data/repositories/lesson_voice/lesson_voice_repository.dart';
 import '../../../data/services/voice_audio_service.dart';
 import '../../../data/repositories/lesson_video/video_interruptions_repository.dart';
@@ -60,6 +61,7 @@ class LessonVideoState {
     this.gates = const [],
     this.turn,
     this.voice = VideoVoice.off,
+    this.voiceRetryable = true,
   });
 
   final LessonVideoStatus status;
@@ -67,6 +69,11 @@ class LessonVideoState {
   /// A voz do capítulo (o aviso "Sem áudio." aparece fora de [VideoVoice.off]
   /// e [VideoVoice.ready]).
   final VideoVoice voice;
+
+  /// Com [VideoVoice.failed]: tentar de novo pode resolver (rede, espaço,
+  /// arquivo estragado); falso para sem direito, indisponível e formato que
+  /// este app não lê (V3: o texto por causa fica para o canvas).
+  final bool voiceRetryable;
 
   /// O que a tela mostra agora.
   final VideoFrame? frame;
@@ -116,6 +123,7 @@ class LessonVideoState {
     bool? flip,
     bool? notice,
     VideoVoice? voice,
+    bool? voiceRetryable,
     List<Duration>? chapters,
     List<Duration>? gates,
     VideoTurnView? Function()? turn,
@@ -136,6 +144,7 @@ class LessonVideoState {
     gates: gates ?? this.gates,
     turn: turn == null ? this.turn : turn(),
     voice: voice ?? this.voice,
+    voiceRetryable: voiceRetryable ?? this.voiceRetryable,
   );
 }
 
@@ -155,6 +164,7 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
     this._voice,
     this._audio,
     String? chapterId,
+    this._housekeeping,
     this.buttons = const {},
   }) : _ticker = ticker ?? Timer.periodic,
        chapterId = chapterId ?? lessonId,
@@ -162,6 +172,9 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
 
   final LessonVoiceRepository? _voice;
   final Future<VoiceAudioService> Function()? _audio;
+
+  /// A arrumação da voz ao entrar pela rota da aula (V12/V13).
+  final LessonVoiceHousekeeping? _housekeeping;
 
   /// O capítulo do pacote da voz (padrão: a lição).
   final String chapterId;
@@ -206,6 +219,9 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
   final _resolved = <String>{};
   Timer? _timer;
   StreamSubscription<VideoInterruption>? _interrupted;
+  StreamSubscription<void>? _resumed;
+  StreamSubscription<VoicePackState>? _voiceChanges;
+  bool _switching = false;
 
   // ---- Sua vez (L2) ------------------------------------------------------
   VideoTurn? _turn;
@@ -260,6 +276,10 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
         ..addAll(point.resolved);
       _clock = VideoClock(anchor: point.at);
       _interrupted ??= _interruptions.interruptions.listen((_) => pause());
+      _resumed ??= _interruptions.resumes.listen((_) => _reread());
+      if (_housekeeping case final housekeeping?) {
+        unawaited(housekeeping.entered(chapterId));
+      }
       emit(
         state.copyWith(
           status: LessonVideoStatus.ready,
@@ -272,6 +292,7 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
           gates: [for (final g in _main.gates) g.at],
         ),
       );
+      _watchVoice();
       // Reabrindo no meio, fica pausado com o aviso (o aluno toca play).
       if (_autoplay && !_autoplayHeld && !point.notice) {
         play();
@@ -608,20 +629,91 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
 
   // ---- Voz ---------------------------------------------------------------
 
-  /// A voz ao abrir: desligada, pronta (com os tempos das falas) ou sem o
-  /// pacote. Pronta sem tempos (pacote antigo) conta como sem o pacote.
+  /// A lição tocada, como o pacote a chama (`<capítulo>.<parte>`).
+  String get _lessonKey => '$chapterId.$partId';
+
+  /// A voz ao abrir: desligada ou o que o repositório diz agora.
   Future<(VideoVoice, Map<String, VoiceClip>)> _loadVoice() async {
     final repo = _voice;
     if (repo == null || !await repo.voiceOn()) {
       return (VideoVoice.off, const <String, VoiceClip>{});
     }
-    if (await repo.state(chapterId) is! VoicePackReady) {
-      return (VideoVoice.missing, const <String, VoiceClip>{});
+    return _readVoice(repo, await repo.state(chapterId));
+  }
+
+  /// Pronta quando o capítulo está pronto ou só a lição tocada já chegou
+  /// (V1), com os tempos das falas; pronta sem tempos (pacote antigo) conta
+  /// como sem o pacote. Baixando segue baixando; o resto é "Baixar a voz".
+  Future<(VideoVoice, Map<String, VoiceClip>)> _readVoice(
+    LessonVoiceRepository repo,
+    VoicePackState now,
+  ) async {
+    if (now is VoicePackReady ||
+        await repo.lessonReady(chapterId, _lessonKey)) {
+      final clips = await repo.clips(chapterId);
+      if (clips.isNotEmpty) return (VideoVoice.ready, clips);
     }
-    final clips = await repo.clips(chapterId);
-    return clips.isEmpty
-        ? (VideoVoice.missing, clips)
-        : (VideoVoice.ready, clips);
+    return (
+      now is VoicePackDownloading ? VideoVoice.downloading : VideoVoice.missing,
+      const <String, VoiceClip>{},
+    );
+  }
+
+  /// Ouve o repositório enquanto a voz não está pronta (V10): o download
+  /// que termina, ou a lição tocada que chega, passa a aula à voz sem toque.
+  void _watchVoice() {
+    final repo = _voice;
+    if (repo == null || _voiceChanges != null) return;
+    if (state.voice == VideoVoice.off || state.voice == VideoVoice.ready) {
+      return;
+    }
+    _voiceChanges = repo.watch(chapterId).listen(_onVoiceState);
+  }
+
+  Future<void> _onVoiceState(VoicePackState now) async {
+    final repo = _voice;
+    if (repo == null || !_ready) return;
+    if (state.voice == VideoVoice.off || state.voice == VideoVoice.ready) {
+      return;
+    }
+    if (now is VoicePackFailed) {
+      if (state.voice == VideoVoice.downloading) {
+        emit(
+          state.copyWith(
+            voice: VideoVoice.failed,
+            voiceRetryable: now.reason.retryable,
+          ),
+        );
+      }
+      return;
+    }
+    final (voice, clips) = await _readVoice(repo, now);
+    if (!_ready || state.voice == VideoVoice.ready) return;
+    if (voice == VideoVoice.ready) {
+      await _switchToVoice(clips);
+    } else if (voice == VideoVoice.downloading &&
+        state.voice != VideoVoice.downloading) {
+      emit(state.copyWith(voice: VideoVoice.downloading));
+    }
+  }
+
+  /// Volta do segundo plano: relê o estado (nunca baixa). Sem download vivo
+  /// nem voz pronta, a aula não fica em "baixando" para sempre.
+  Future<void> _reread() async {
+    final repo = _voice;
+    if (repo == null || !_ready) return;
+    if (state.voice == VideoVoice.off || state.voice == VideoVoice.ready) {
+      return;
+    }
+    final now = await repo.state(chapterId);
+    if (now is VoicePackFailed) return _onVoiceState(now);
+    final (voice, clips) = await _readVoice(repo, now);
+    if (!_ready || state.voice == VideoVoice.ready) return;
+    if (voice == VideoVoice.ready) {
+      await _switchToVoice(clips);
+    } else if (state.voice != voice && state.voice != VideoVoice.failed) {
+      emit(state.copyWith(voice: voice));
+    }
   }
 
   /// Os arquivos de cada fala e o tocador (criado só com a voz pronta).
@@ -632,10 +724,15 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
       for (final b in video.branches.values)
         for (final l in b) ?l.audio,
     };
+    // Solta os arquivos que a aula segurava (V2) antes de pegar os novos.
+    final previous = _files.keys.toList();
+    _files.clear();
     for (final path in paths) {
       final file = await repo.audioFile(chapterId, path);
       if (file != null) _files[path] = file;
     }
+    final released = previous.where((p) => !_files.containsKey(p));
+    if (released.isNotEmpty) await repo.releaseAudio(released.toList());
     final make = _audio;
     if (_player == null && make != null) {
       _player = await make();
@@ -683,58 +780,86 @@ class LessonVideoCubit extends Cubit<LessonVideoState> {
       return;
     }
     emit(state.copyWith(voice: VideoVoice.downloading));
-    final result = await repo.download(chapterId);
-    if (!_ready) return;
+    _watchVoice();
+    // A lição aberta primeiro: ela toca antes do resto do capítulo chegar.
+    final result = await repo.download(chapterId, firstLesson: _lessonKey);
+    if (!_ready || state.voice == VideoVoice.ready) return;
     if (result is! VoicePackReady) {
-      emit(state.copyWith(voice: VideoVoice.failed));
+      emit(
+        state.copyWith(
+          voice: VideoVoice.failed,
+          voiceRetryable: result is VoicePackFailed
+              ? result.reason.retryable
+              : true,
+        ),
+      );
       return;
     }
     final clips = await repo.clips(chapterId);
-    if (!_ready) return;
+    if (!_ready || state.voice == VideoVoice.ready) return;
     if (clips.isEmpty) {
-      emit(state.copyWith(voice: VideoVoice.failed));
+      emit(state.copyWith(voice: VideoVoice.failed, voiceRetryable: true));
       return;
     }
-    final video = LessonVideoConverter.convert(
-      _script!,
-      _texts!,
-      language: language,
-      clips: clips,
-      buttons: buttons,
-    ).stage(stage);
-    await _prepareAudio(video);
-    if (!_ready) return;
-    final now = _now();
-    final anchor = _main.anchorAt(_clock.position(now));
-    _video = video;
-    _pace = VideoPace.voice;
-    final next = VideoTimeline.layout(
-      video.lines,
-      pace: _pace,
-      rate: state.rate,
-    );
-    final mapped = anchor == null
-        ? Duration.zero
-        : next.timeOf(anchor.id, anchor.fraction) ?? Duration.zero;
-    _main = next;
-    _clock = _clock.seek(_main.reachable(mapped, _resolved), now);
-    _voiceDirty = true;
-    emit(
-      state.copyWith(
-        voice: VideoVoice.ready,
-        total: next.total,
-        chapters: _chapterStarts(video, next),
-        gates: [for (final g in next.gates) g.at],
-      ),
-    );
-    tick();
+    await _switchToVoice(clips);
+  }
+
+  /// Passa a aula para o ritmo da voz no mesmo ponto da fala (uma vez só,
+  /// venha do toque, do download em curso ou da volta do segundo plano).
+  Future<void> _switchToVoice(Map<String, VoiceClip> clips) async {
+    if (_switching || !_ready || state.voice == VideoVoice.ready) return;
+    _switching = true;
+    try {
+      final video = LessonVideoConverter.convert(
+        _script!,
+        _texts!,
+        language: language,
+        clips: clips,
+        buttons: buttons,
+      ).stage(stage);
+      await _prepareAudio(video);
+      if (!_ready) return;
+      final now = _now();
+      final anchor = _main.anchorAt(_clock.position(now));
+      _video = video;
+      _pace = VideoPace.voice;
+      final next = VideoTimeline.layout(
+        video.lines,
+        pace: _pace,
+        rate: state.rate,
+      );
+      final mapped = anchor == null
+          ? Duration.zero
+          : next.timeOf(anchor.id, anchor.fraction) ?? Duration.zero;
+      _main = next;
+      _clock = _clock.seek(_main.reachable(mapped, _resolved), now);
+      _voiceDirty = true;
+      emit(
+        state.copyWith(
+          voice: VideoVoice.ready,
+          total: next.total,
+          chapters: _chapterStarts(video, next),
+          gates: [for (final g in next.gates) g.at],
+        ),
+      );
+      tick();
+    } finally {
+      _switching = false;
+    }
   }
 
   @override
   Future<void> close() async {
     _stopTicking();
     await _interrupted?.cancel();
+    await _resumed?.cancel();
+    await _voiceChanges?.cancel();
     await _audioInterrupted?.cancel();
+    if (_files.isNotEmpty) {
+      final held = _files.keys.toList();
+      _files.clear();
+      unawaited(_voice?.releaseAudio(held).catchError((Object _) {}));
+    }
     await _player?.dispose();
     _save();
     return super.close();

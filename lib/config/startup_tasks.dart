@@ -88,6 +88,10 @@ class StartupTasks {
     _once('pushDevice', _dependencies.accountRepository.linkPushDevice);
     // O dia da primeira abertura conta para o pedido de avaliação (E1.26).
     _once('review', _dependencies.reviewRepository.markFirstOpen);
+    // A voz dos capítulos concluídos sai e o cache é coletado.
+    if (_dependencies.voiceHousekeeping case final voice?) {
+      _once('voiceCleanup', voice.run);
+    }
   }
 
   /// O link (ou o aviso) que abriu o app já é conhecido.
