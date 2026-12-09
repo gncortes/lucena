@@ -48,7 +48,12 @@ Future<bool> startFirebase({
   final provider = appCheckProvider(ambiente ?? Ambiente.atual());
   try {
     await (appCheck?.call(provider) ??
-            FirebaseAppCheck.instance.activate(providerAndroid: provider))
+            FirebaseAppCheck.instance.activate(
+              providerAndroid: provider,
+              providerApple: appleAppCheckProvider(
+                ambiente ?? Ambiente.atual(),
+              ),
+            ))
         .timeout(timeout);
   } on Object catch (error) {
     debugPrint('App Check desligado: $error');
@@ -75,3 +80,11 @@ Future<void> useFirebaseEmulator() async {
 AndroidAppCheckProvider appCheckProvider(Ambiente ambiente) => ambiente.isProd
     ? const AndroidPlayIntegrityProvider()
     : const AndroidDebugProvider();
+
+/// O mesmo atestado no iOS: App Attest (com Device Check de reserva) no app da
+/// App Store; no `dev`, o provedor de depuração, cujo token aparece no log do
+/// Xcode e é cadastrado no console. Nenhum token vai no código.
+AppleAppCheckProvider appleAppCheckProvider(Ambiente ambiente) =>
+    ambiente.isProd
+    ? const AppleAppAttestWithDeviceCheckFallbackProvider()
+    : const AppleDebugProvider();

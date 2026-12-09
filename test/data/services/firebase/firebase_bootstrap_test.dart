@@ -98,6 +98,16 @@ void main() {
       expect((provider as AndroidDebugProvider).debugToken, isNull);
     });
 
+    test('no iOS, App Attest no prod e depuração no dev, sem token', () {
+      expect(
+        appleAppCheckProvider(Ambiente.prod),
+        isA<AppleAppAttestWithDeviceCheckFallbackProvider>(),
+      );
+      final provider = appleAppCheckProvider(Ambiente.dev);
+      expect(provider, isA<AppleDebugProvider>());
+      expect((provider as AppleDebugProvider).debugToken, isNull);
+    });
+
     test('App Check que falha não desliga o Firebase', () async {
       final firebase = await startFirebase(
         initialize: () async {},
