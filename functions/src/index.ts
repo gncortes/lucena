@@ -2,15 +2,23 @@
 // Cada história acrescenta aqui o export da sua Function. A regra fica no
 // módulo (testável no emulador); aqui só a casca: conferir admin e chamar.
 import './comum/config';
-import { initializeApp } from 'firebase-admin/app';
+import { applicationDefault, initializeApp } from 'firebase-admin/app';
+import { getFunctions } from 'firebase-admin/functions';
+import { onDocumentUpdated } from 'firebase-functions/firestore';
+import { onTaskDispatched } from 'firebase-functions/tasks';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
-import { onCall } from 'firebase-functions/https';
+import { HttpsError, onCall, onRequest } from 'firebase-functions/https';
 import { defineString } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/scheduler';
 import { exigeAdmin } from './comum/admin';
 import { getStorage } from 'firebase-admin/storage';
+import { AgentesPausados, importarLoteCore } from './agentes/importar';
+import { ChamadorRecusado, conferirChamador, emailDoPorteiro, verificadorGoogle, type VerificarToken } from './agentes/chamador';
+
+let verificador: VerificarToken | null = null;
+const verificarPorteiro: VerificarToken = (t) => (verificador ??= verificadorGoogle())(t);
 import { decidirEntregaCore, marcarFonteConferidaCore } from './conteudo/entregas';
 import { leitorDoStorage } from './conteudo/storage';
 import {
@@ -20,7 +28,20 @@ import {
   reverterVersaoCore,
   type DepsVersoes,
 } from './conteudo/versoes';
-import { FUSO } from './comum/config';
+import { FUSO, REGIAO, SO_APP } from './comum/config';
+import { httpReal } from './treinador/fontes';
+import { abrirMotor } from './treinador/motor';
+import { comCache, exploradorLichess, tokenLichess } from './treinador/teoria';
+import {
+  analisarCore,
+  avisoModelosCore,
+  buscaCore,
+  desligarContaCore,
+  ligarContaCore,
+  partidaMudou,
+  processarPartida,
+  type DepsTreinador,
+} from './treinador/servico';
 import { analyticsDoBigQuery, atencaoDoAnalytics, ativosDoBigQuery } from './fechamento/bigquery';
 import { ativosPeriodoCore } from './fechamento/periodo';
 import { atualizarHoje, fecharDia, type DepsFechamento } from './fechamento/fechar';
@@ -156,8 +177,10 @@ export const pedirCorrecao = onCall(async (req) => {
 });
 
 /** Dataset do export do Analytics no BigQuery (`analytics_<id da propriedade>`), em `functions/.env.<projeto>`. */
+// No emulador (projeto demo-*) o valor padrão evita a pergunta interativa; no deploy segue obrigatório.
 const DATASET_ANALYTICS = defineString('ANALYTICS_DATASET', {
   description: 'Dataset do export do GA4 no BigQuery, ex.: analytics_123456789',
+  ...(process.env.GCLOUD_PROJECT?.startsWith('demo-') ? { default: 'analytics_emulador' } : {}),
 });
 
 function depsFechamento(): DepsFechamento {
@@ -272,10 +295,10 @@ export const republicarPromocao = onCall(async (req) => {
 });
 
 /** H-R5-74 · App: o código do link vale? (`{codigo}`, R23; pede conta). */
-export const validarCupom = onCall(async (req) => validarCupomCore(depsPromocoes(), req.auth?.uid, req.data));
+export const validarCupom = onCall(SO_APP, async (req) => validarCupomCore(depsPromocoes(), req.auth?.uid, req.data));
 
 /** H-R5-74 · App: segura a vaga do link por 30 min antes de comprar (`{codigo}`, R24). */
-export const reservarVaga = onCall(async (req) => reservarVagaCore(depsPromocoes(), req.auth?.uid, req.data));
+export const reservarVaga = onCall(SO_APP, async (req) => reservarVagaCore(depsPromocoes(), req.auth?.uid, req.data));
 
 let playComprasDeTeste: PlayCompras | null = null;
 // Dev e emulador: Play simulada por tokens `teste:` (decisão do Gabriel); produção: a real, quando ligada.
@@ -287,11 +310,120 @@ export function usarPlayCompras(p: PlayCompras | null): void {
 }
 
 /** H-R5-3A · App: confere a compra pelo token (`{token}`, R24) e libera o curso. */
-export const conferirCompra = onCall(async (req) => {
+export const conferirCompra = onCall(SO_APP, async (req) => {
   const p = depsPromocoes();
   return conferirCompraCore(
     { db: p.db, play: playComprasDeTeste ?? playComprasDoAmbiente, ofertas: p.play, agora: p.agora },
     req.auth?.uid,
     req.data,
   );
+});
+
+// ---------------------------------------------------------------- T87 · Treinador de partidas
+
+let depsTreinadorDeTeste: Partial<DepsTreinador> | null = null;
+
+/** Só para os testes no emulador: troca fila, motor, explorador ou HTTP por fakes (null volta ao real). */
+export function usarTreinador(d: Partial<DepsTreinador> | null): void {
+  depsTreinadorDeTeste = d;
+}
+
+const FILA_TREINADOR = `locations/${REGIAO}/functions/analisarPartidaTreinador`;
+
+function depsTreinador(): DepsTreinador {
+  const db = getFirestore();
+  const base: DepsTreinador = {
+    db,
+    mensageiro: mensageiroDeTeste ?? getMessaging(),
+    agora: new Date(),
+    http: httpReal,
+    enfileirar: (uid, partida) =>
+      getFunctions().taskQueue(FILA_TREINADOR).enqueue({ uid, partida }, { dispatchDeadlineSeconds: 600 }),
+    abrirMotor: () => abrirMotor(),
+    explorador: async () => {
+      const token = await tokenLichess(httpReal, process.env.GCLOUD_PROJECT, async () => {
+        const t = await applicationDefault().getAccessToken();
+        return t.access_token ?? null;
+      });
+      return token ? comCache(db, exploradorLichess(httpReal, token)) : null;
+    },
+  };
+  return { ...base, ...(depsTreinadorDeTeste ?? {}) };
+}
+
+/** T87 · App: liga a conta do Lichess ou do chess.com (`{plataforma, usuario}`). */
+export const treinadorLigarConta = onCall({ ...SO_APP, timeoutSeconds: 120 }, async (req) =>
+  ligarContaCore(depsTreinador(), req.auth?.uid, req.data),
+);
+
+/** T87 · App: desliga a conta (as partidas analisadas ficam). */
+export const treinadorDesligarConta = onCall(SO_APP, async (req) => desligarContaCore(depsTreinador(), req.auth?.uid));
+
+/** T87 · App: pede a análise de uma partida (`{partida, avisar}`). */
+export const treinadorAnalisar = onCall(SO_APP, async (req) => analisarCore(depsTreinador(), req.auth?.uid, req.data));
+
+/** T87 · App: liga ou desliga o aviso de partidas-modelo (`{ligado}`). */
+export const treinadorAvisoModelos = onCall(SO_APP, async (req) => avisoModelosCore(depsTreinador(), req.auth?.uid, req.data));
+
+/** T87 · Fila de análise (Cloud Tasks): Stockfish por nós fixos, 1 vCPU e 2 GiB, até 3 ao mesmo tempo. */
+export const analisarPartidaTreinador = onTaskDispatched<{ uid: string; partida: string }>(
+  {
+    retryConfig: { maxAttempts: 2, minBackoffSeconds: 60 },
+    rateLimits: { maxConcurrentDispatches: 3 },
+    memory: '2GiB',
+    cpu: 1,
+    timeoutSeconds: 540,
+  },
+  async (req) => processarPartida(depsTreinador(), req.data.uid, req.data.partida),
+);
+
+/** T87 · Busca as partidas novas das contas ligadas a cada 30 minutos. */
+export const buscaTreinador = onSchedule(
+  { schedule: 'every 30 minutes', timeZone: FUSO, retryCount: 0, timeoutSeconds: 540 },
+  async () => {
+    await buscaCore(depsTreinador());
+  },
+);
+
+/** T87 · Progresso espelhado pelo app (funil do painel) e "Tentar de novo" do painel. */
+// O Firestore é nam5 (firebase.json): o gatilho fica em us-central1, a região do banco.
+export const treinadorPartidaMudou = onDocumentUpdated({ document: 'users/{uid}/partidas/{id}', region: 'us-central1' }, async (ev) => {
+  await partidaMudou(depsTreinador(), ev.params.uid, ev.params.id, ev.data?.before.data(), ev.data?.after.data());
+});
+
+/**
+ * AG-5b.1 · O porteiro dos agentes noturnos (`POST {loteId, conteudo}`, E1.21 §6.1). Sem acesso público: o
+ * run.invoker só da conta porteiro-agentes (WIF) e o código reconfere o ID token (AG-5b.3, `chamador.ts`); motor e
+ * tablebase na AG-5b.2.
+ */
+export const importarLote = onRequest({ invoker: 'private', timeoutSeconds: 60 }, async (req, res) => {
+  if (req.method !== 'POST') {
+    res.status(405).json({ erro: 'Use POST.' });
+    return;
+  }
+  // No Emulator Suite não há IAM nem token do Google: os testes chamam o núcleo direto.
+  if (process.env.FUNCTIONS_EMULATOR !== 'true') {
+    try {
+      await conferirChamador(req.headers.authorization, verificarPorteiro, emailDoPorteiro(process.env.GCLOUD_PROJECT));
+    } catch (e) {
+      if (e instanceof ChamadorRecusado) {
+        res.status(403).json({ erro: e.message });
+        return;
+      }
+      throw e;
+    }
+  }
+  try {
+    res.json(await importarLoteCore({ db: getFirestore(), agora: new Date() }, req.body));
+  } catch (e) {
+    if (e instanceof AgentesPausados) {
+      res.status(423).json({ erro: e.message, detalhes: { codigo: 'pausado', motivo: e.motivo } });
+      return;
+    }
+    if (e instanceof HttpsError) {
+      res.status(e.httpErrorCode.status).json({ erro: e.message, detalhes: e.details ?? null });
+      return;
+    }
+    throw e;
+  }
 });

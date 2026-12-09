@@ -91,6 +91,7 @@ class Dependencies {
     this.adsRepository = const NoAdsRepository(),
     this.courseAccessRepository = const FullCourseAccessRepository(),
     this.courseGrantsRepository = const NoCourseGrantsRepository(),
+    this.coachRepository = const NoCoachRepository(),
     this.demoAdRepository = const NoDemoAdRepository(),
     this.demoOfferRepository = const NoDemoOfferRepository(),
     this.openingOfferRepository = const NoOpeningOfferRepository(),
@@ -261,6 +262,10 @@ class Dependencies {
   /// Os cursos dados pelo servidor e a tela "Curso liberado" já vista
   /// (H-R5-61/62).
   final CourseGrantsRepository courseGrantsRepository;
+
+  /// O Treinador de partidas: conta ligada, partidas analisadas e o
+  /// progresso dos exercícios (T87).
+  final CoachRepository coachRepository;
   final DemoAdRepository demoAdRepository;
   final DemoOfferRepository demoOfferRepository;
 

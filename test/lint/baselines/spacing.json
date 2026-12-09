@@ -1,4 +1,8 @@
 {
+  "lib/ui/coach/widgets/game_row.dart": 1,
+  "lib/ui/coach_your_game/widgets/focus_card.dart": 1,
+  "lib/ui/coach_your_game/widgets/your_game_parts.dart": 1,
+  "lib/ui/coach_your_game/widgets/your_game_tab.dart": 6,
   "lib/ui/core/motion/cartao_de_plano.dart": 1,
   "lib/ui/core/motion/selo_na_peca.dart": 1,
   "lib/ui/core/widgets/course/chapter_lesson_list.dart": 2,

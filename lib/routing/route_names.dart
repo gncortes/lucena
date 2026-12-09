@@ -152,4 +152,17 @@ abstract final class RouteNames {
   static const trainingTournamentRegister = 'trainingTournamentRegister';
   static const trainingNextGoal = 'trainingNextGoal';
   static const dailyEmpty = 'dailyEmpty';
+
+  // T87 (Treinador de partidas, Seu jogo): `frentes/coach_your_game_routes.dart`.
+  static const yourGame = 'yourGame';
+  static const yourGameMotif = 'yourGameMotif';
+  static const yourGameStyle = 'yourGameStyle';
+  static const yourGameTheory = 'yourGameTheory';
+  static const yourGameModelGames = 'yourGameModelGames';
+  static const yourGamePilares = 'yourGamePilares';
+  // T87 (Treinador de partidas): registra em `frentes/coach_routes.dart`.
+  static const coach = 'coach';
+  static const coachGame = 'coachGame';
+  static const coachExercises = 'coachExercises';
+  static const coachAnalysis = 'coachAnalysis';
 }

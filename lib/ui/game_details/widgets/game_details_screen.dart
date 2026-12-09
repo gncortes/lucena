@@ -35,6 +35,7 @@ import '../../core/widgets/rating_value.dart';
 import '../../core/widgets/container_navigation.dart';
 import '../../core/widgets/scroll_padding.dart';
 import '../../core/widgets/lucena_card.dart';
+import '../../core/widgets/move_highlight.dart';
 import '../view_models/game_details_cubit.dart';
 import 'key_moments_section.dart';
 import 'review_widgets.dart';
@@ -52,18 +53,29 @@ import '../../core/motion/shimmer_conteudo.dart';
 /// do lance, a barra de avaliação e a navegação lance a lance; a engine
 /// ligável com as melhores linhas; e a tabela de lances, com a qualidade e o
 /// tempo de cada um.
+///
+/// A mesma tela abre a partida de fora do app (a do Treinador): sem o cartão
+/// da partida nem o nível da análise, com [title] e [onBack] de quem a abre.
 class GameDetailsScreen extends StatelessWidget {
-  const GameDetailsScreen({super.key});
+  const GameDetailsScreen({this.title, this.onBack, super.key});
+
+  /// O título no lugar do padrão.
+  final String? title;
+
+  /// O voltar da barra, sempre visível (a tela pode abrir sem nada embaixo).
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     // Só o que decide o layout de cima; cada seção assina o que lê.
-    final (failed, ready, attempt, characters) = context.select(
+    final (failed, ready, attempt, imported, user, characters) = context.select(
       (GameDetailsCubit cubit) => (
         cubit.state.failed,
         cubit.state.ready,
         cubit.state.attempt,
+        cubit.state.imported,
+        cubit.state.userSide,
         cubit.state.characters,
       ),
     );
@@ -80,13 +92,16 @@ class GameDetailsScreen extends StatelessWidget {
     return Scaffold(
       key: GameDetailsKeys.screen,
       appBar: LucenaAppBar(
-        leading: ContainerNavigation.canClose(context)
+        leading: onBack != null
+            ? BackButton(onPressed: onBack)
+            : ContainerNavigation.canClose(context)
             ? BackButton(onPressed: () => ContainerNavigation.close(context))
             : null,
         title: Text(
-          ready && attempt == null
-              ? l10n.partidaAnaliseTitulo
-              : l10n.gameDetailsTitle,
+          title ??
+              (ready && attempt == null
+                  ? l10n.partidaAnaliseTitulo
+                  : l10n.gameDetailsTitle),
         ),
       ),
       body: BoardViewport(
@@ -96,7 +111,7 @@ class GameDetailsScreen extends StatelessWidget {
           esqueleto: const _DetailsLoading(),
           child: !ready
               ? const SizedBox.shrink()
-              : attempt == null
+              : attempt == null && imported == null
               ? Center(
                   child: ErrorState(
                     message: l10n.gameDetailsNotFound,
@@ -105,7 +120,10 @@ class GameDetailsScreen extends StatelessWidget {
                 )
               : _ReviewBody(
                   attempt: attempt,
-                  opponent: _opponentName(context, characters, attempt),
+                  user: user,
+                  opponent: attempt == null
+                      ? imported!.opponentName
+                      : _opponentName(context, characters, attempt),
                 ),
         ),
       ),
@@ -134,9 +152,17 @@ class GameDetailsScreen extends StatelessWidget {
 /// Motor (cada uma com a própria lista, que rola) e, fixos embaixo, os botões
 /// de andar pelos lances com a engine e o menu.
 class _ReviewBody extends StatelessWidget {
-  const _ReviewBody({required this.attempt, required this.opponent});
+  const _ReviewBody({
+    required this.attempt,
+    required this.user,
+    required this.opponent,
+  });
 
-  final Attempt attempt;
+  /// A partida do app. Nula na partida de fora ([GameDetailsState.imported]).
+  final Attempt? attempt;
+
+  /// O lado de quem jogou, da partida do app ou da de fora.
+  final Side? user;
   final String opponent;
 
   @override
@@ -144,6 +170,7 @@ class _ReviewBody extends StatelessWidget {
     final sections = _ReviewSections(
       l10n: context.l10n,
       attempt: attempt,
+      user: user,
       opponent: opponent,
     );
     final hasPosition = context.select(
@@ -166,7 +193,7 @@ class _ReviewBody extends StatelessWidget {
           Expanded(
             child: _BoardAndTabs(
               sections: sections,
-              orientation: attempt.userSide ?? Side.white,
+              orientation: user ?? Side.white,
             ),
           ),
           _Section(
@@ -178,8 +205,7 @@ class _ReviewBody extends StatelessWidget {
                 a.engine != b.engine ||
                 _changed(a.start, b.start) ||
                 _changed(a.moves, b.moves),
-            builder: (state) =>
-                ReviewNavigation(state: state, attempt: attempt),
+            builder: (state) => ReviewNavigation(state: state),
           ),
         ],
       ),
@@ -265,8 +291,9 @@ class _ReviewSections {
   _ReviewSections({
     required AppLocalizations l10n,
     required this.attempt,
+    required this.user,
     required String opponent,
-  }) : user = attempt.userSide {
+  }) {
     final you = l10n.reviewYou;
     final (white, black) = switch (user) {
       Side.white => (you, opponent),
@@ -277,7 +304,8 @@ class _ReviewSections {
     blackName = black;
   }
 
-  final Attempt attempt;
+  /// Nula na partida de fora: sem o cartão da partida.
+  final Attempt? attempt;
   final Side? user;
   late final String whiteName;
   late final String blackName;
@@ -293,6 +321,7 @@ class _ReviewSections {
           _changed(a.viktor, b.viktor) ||
           _changed(a.stories, b.stories) ||
           _changed(a.attempt, b.attempt) ||
+          _changed(a.imported, b.imported) ||
           a.reviewProgress != b.reviewProgress ||
           a.reviewWeight != b.reviewWeight ||
           _changed(a.moves, b.moves),
@@ -333,15 +362,16 @@ class _ReviewSections {
             )
           : const SizedBox.shrink(),
     ),
-    _Section(
-      key: const ValueKey('header'),
-      when: (a, b) =>
-          _changed(a.characters, b.characters) ||
-          _changed(a.attempt, b.attempt) ||
-          a.ratingAfter != b.ratingAfter ||
-          a.ratingChange != b.ratingChange,
-      builder: (state) => _Header(state: state, attempt: attempt),
-    ),
+    if (attempt case final attempt?)
+      _Section(
+        key: const ValueKey('header'),
+        when: (a, b) =>
+            _changed(a.characters, b.characters) ||
+            _changed(a.attempt, b.attempt) ||
+            a.ratingAfter != b.ratingAfter ||
+            a.ratingChange != b.ratingChange,
+        builder: (state) => _Header(state: state, attempt: attempt),
+      ),
     _Section(
       key: const ValueKey('legend'),
       when: (a, b) =>
@@ -386,7 +416,7 @@ class _ReviewSections {
           _changed(a.variation, b.variation) ||
           a.variationPly != b.variationPly ||
           a.selected != b.selected,
-      builder: (state) => _MoveTable(state: state, score: _score(attempt)),
+      builder: (state) => _MoveTable(state: state, score: _score(state)),
     ),
   ];
   late final List<Widget> engine = [
@@ -499,9 +529,10 @@ class _TabPanel extends StatelessWidget {
 }
 
 /// O placar da partida (1–0, 0–1, ½–½); sem o lado do jogador, só o empate.
-String? _score(Attempt attempt) {
-  final user = attempt.userSide;
-  return switch (attempt.outcome) {
+String? _score(GameDetailsState state) {
+  final user = state.userSide;
+  return switch (state.outcome) {
+    null => null,
     AttemptOutcome.draw => '½–½',
     _ when user == null => null,
     final outcome =>
@@ -1272,12 +1303,9 @@ class _MoveCell extends StatelessWidget {
               horizontal: AppSpacing.sm,
               vertical: AppSpacing.sm,
             ),
-            decoration: BoxDecoration(
-              color: selected ? colors.secondaryContainer : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppShape.small),
-              border: Border.all(
-                color: selected ? colors.outline : Colors.transparent,
-              ),
+            decoration: MoveHighlight.outlinedDecoration(
+              colors,
+              selected: selected,
             ),
             child: LayoutBuilder(
               builder: (context, box) {

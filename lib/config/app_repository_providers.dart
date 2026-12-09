@@ -79,6 +79,10 @@ import '../data/repositories/sync/sync_scheduler.dart';
 import '../data/repositories/tablebase/kpk_repository.dart';
 import '../data/repositories/tablebase/script_table_repository.dart';
 import '../data/repositories/training/course_download_repository.dart';
+import '../data/repositories/coach/trivia_repository.dart';
+import '../data/repositories/coach/your_game_filter_repository.dart';
+import '../data/repositories/coach/coach_preferences.dart';
+import '../data/repositories/coach/coach_repository.dart';
 import '../data/repositories/training/course_training_repository.dart'
     as course_training;
 import '../data/repositories/training/demo_offer_repository.dart';
@@ -89,6 +93,7 @@ import '../data/repositories/training/training_school_content.dart';
 import '../data/repositories/update/app_update_repository.dart';
 import '../data/repositories/voice/voice_repository.dart';
 import '../data/repositories/week/week_repository.dart';
+import '../data/services/asset_service.dart';
 import '../data/services/preferences_service.dart';
 import '../domain/models/app_version.dart';
 import '../domain/use_cases/now.dart';
@@ -112,6 +117,7 @@ List<RepositoryProvider<Object?>> appRepositoryProviders(
   ..._home(deps),
   ..._care(deps),
   ..._store(deps),
+  ..._coach(deps),
 ];
 
 /// O app em si: relógio, versão, preferências, estatísticas e links.
@@ -345,5 +351,20 @@ _Providers _store(Dependencies deps) => [
   RepositoryProvider<PurchaseRepository>.value(value: deps.purchaseRepository),
   RepositoryProvider<StoreListingRepository>.value(
     value: deps.storeListingRepository,
+  ),
+];
+
+/// O Treinador de partidas (T87): conta ligada, filtros, preferências e o
+/// Livro de Curiosidades.
+_Providers _coach(Dependencies deps) => [
+  RepositoryProvider<CoachRepository>.value(value: deps.coachRepository),
+  RepositoryProvider<YourGameFilterRepository>(
+    create: (_) => YourGameFilterRepository(PreferencesService()),
+  ),
+  RepositoryProvider<CoachPreferences>(
+    create: (_) => CoachPreferences(PreferencesService()),
+  ),
+  RepositoryProvider<TriviaRepository>(
+    create: (_) => AssetTriviaRepository(const AssetService()),
   ),
 ];
