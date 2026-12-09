@@ -1,3 +1,7 @@
+import '../../data/repositories/ads/ads_repository.dart';
+import '../../data/services/ads_service.dart';
+import '../ambiente.dart';
+import '../loja.dart';
 import '../../data/repositories/alerts/alerts_repository.dart';
 import '../../data/repositories/alerts/region_prompt_repository.dart';
 import '../../data/repositories/campaign/campaign_repository.dart';
@@ -94,6 +98,23 @@ Dependencies buildNormalDependencies({
     endgameLessons: content.endgameLessons,
     push: push,
   );
+  // O intersticial do AdMob (E1.22): bloco de teste no dev, o do CI no prod;
+  // sem bloco ou no Patrol, sem anúncio.
+  final adsService = Loja.anuncios(
+    interstitialId: AdMob.interstitialId(),
+    e2e: isE2E,
+    testAds: core.analytics.teamMode,
+  );
+  final AdsRepository ads = adsService is NoAdsService
+      ? const NoAdsRepository()
+      : ServiceAdsRepository(
+          service: adsService,
+          preferences: core.preferences,
+          flags: notifications.flags,
+          purchases: store.purchases,
+          now: core.now,
+          analytics: core.analytics,
+        );
   final now = core.now;
   final preferences = core.preferences;
   final assets = core.assets;
@@ -180,7 +201,7 @@ Dependencies buildNormalDependencies({
     photoRepository: DevicePhotoRepository(),
     mailAppRepository: const DeviceMailAppRepository(),
     analyticsRepository: core.analytics,
-    adsRepository: store.ads,
+    adsRepository: ads,
     demoAdRepository: store.demoAd,
     demoOfferRepository: store.demoOffer,
     openingOfferRepository: store.openingOffer,

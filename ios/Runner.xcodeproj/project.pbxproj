@@ -691,6 +691,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Lucena Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -714,6 +715,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = BBBEF7C5499EC24667756ED7 /* Profile-prod.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = Lucena;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -737,6 +739,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 8DC0CFA5C8E7F99A1515F279 /* Release-dev.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Lucena Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -864,6 +867,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = FE57949FAA9C39342819172F /* Release-prod.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = Lucena;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -946,6 +950,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 5BE4BF9FBFC6013E42C10564 /* Debug-dev.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Lucena Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1135,6 +1140,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Lucena Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1159,6 +1165,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Lucena Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1182,6 +1189,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = F4DB8C8C803FAD9EB94BDDE0 /* Profile-dev.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Lucena Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1237,6 +1245,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 4EE5D69EEC0C8D25DCCA5AD8 /* Debug-prod.xcconfig */;
 			buildSettings = {
+				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = Lucena;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
