@@ -13,6 +13,7 @@ dependencies:
   app_links: ^7.2.2
   chessground: ^10.3.0
   cloud_firestore: ^7.0.0
+  cloud_functions: ^7.0.1
   crypto: ^3.0.7
   dartchess: ^0.14.0
   device_info_plus: ^13.3.0
@@ -41,6 +42,8 @@ dependencies:
   in_app_update: ^5.0.0
   in_app_review: ^2.0.12
   intl: ^0.20.3
+  just_audio: ^0.10.6
+  audio_session: ^0.2.4
   multistockfish: ^0.6.1
   package_info_plus: ^10.2.2
   path_provider: ^2.1.5
@@ -54,6 +57,9 @@ dependencies:
   play_install_referrer: ^0.6.0
   firebase_crashlytics: ^6.0.1
   firebase_app_check: ^0.5.1
+  in_app_purchase: ^3.3.1
+  google_mobile_ads: ^9.2.0
+  in_app_purchase_android: ^0.5.5
 
 dev_dependencies:
   flutter_test:
@@ -86,8 +92,11 @@ flutter:
     - assets/progression/time_controls.json
     - assets/race/race_problems.json
     - assets/achievements.json
+    - assets/treinador/curiosidades.json
     - assets/legal/
     - assets/featured/featured.json
+    # Glossário (tools/gen_glossario.py)
+    - assets/glossary/glossario.json
     - assets/daily/queue.json
     - assets/characters/
     - assets/voices/
@@ -122,7 +131,8 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
+  remove_alpha_ios: true
   image_path: assets/branding/launcher_icon.png
   adaptive_icon_background: "#14211B"
   adaptive_icon_foreground: assets/branding/launcher_icon_foreground.png

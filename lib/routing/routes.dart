@@ -31,6 +31,21 @@ abstract final class Routes {
     },
   ).toString();
   static const boardControls = '/board-controls';
+
+  /// O Glossário (tela própria, de qualquer lugar). Com [query], já
+  /// filtrado; com [term], abre a Wikipédia (ou a folha) desse termo.
+  static const glossary = '/glossary';
+  static String glossaryAt({String? query, String? term}) {
+    final params = {
+      if (query != null && query.isNotEmpty) 'q': query,
+      if (term != null && term.isNotEmpty) 'term': term,
+    };
+    return Uri(
+      path: glossary,
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
+
   static const home = '/';
   static const invalidLink = '/invalid-link';
 
@@ -618,11 +633,36 @@ abstract final class Routes {
   /// "Conhecer o Pilares" das outras telas abrem aqui.
   static const pilaresSale = '/pilares';
 
+  /// O Treinador de partidas (T87): a casca na aba [tab] (`hoje`, `partidas`
+  /// ou `seuJogo`, o [CoachTab.wire]; nula abre em Hoje).
+  ///
+  /// [openLast] (atalho da Home, A10): abre por cima a última partida, se
+  /// ainda há o que fazer nela.
+  static String coach({String? tab, bool openLast = false}) {
+    final query = [if (tab != null) 'aba=$tab', if (openLast) 'abrir=ultima'];
+    return query.isEmpty ? '/treinador' : '/treinador?${query.join('&')}';
+  }
+
+  /// A partida do Treinador: início, espera, erro ou resumo.
+  static String coachGame(String id) =>
+      '/treinador/partida/${Uri.encodeComponent(id)}';
+
+  /// Os exercícios da partida; [redo] começa do 1 e zera o progresso.
+  static String coachExercises(String id, {bool redo = false}) =>
+      '${coachGame(id)}/exercicios${redo ? '?refazer=1' : ''}';
+
+  /// A análise completa da partida, aberta no meio-lance [ply].
+  static String coachAnalysis(String id, {int? ply}) =>
+      '${coachGame(id)}/analise${ply == null ? '' : '?lance=$ply'}';
+
   static String training(String course) =>
       '/training/${Uri.encodeComponent(course)}';
 
   /// Guia do curso já na aba Metas (toque na notificação sem lição pendente).
-  static String trainingGoals(String course) => '${training(course)}?aba=goals';
+  /// [destaque] = id da lição que o Treinador de partidas põe no alto (T87).
+  static String trainingGoals(String course, {String? destaque}) =>
+      '${training(course)}?aba=goals'
+      '${destaque == null ? '' : '&destaque=${Uri.encodeQueryComponent(destaque)}'}';
   static String trainingCatalog(String course) =>
       '${training(course)}?aba=catalog';
   static String trainingPlan(String course) => '${training(course)}/plan';

@@ -63,6 +63,7 @@ import '../domain/use_cases/training/goal/goal_dates.dart';
 import 'routes.dart';
 import '../ui/lesson_ad/widgets/lesson_entry.dart';
 import '../ui/pilares_sale/widgets/pilares_demo_tabs.dart';
+import '../ui/coach_your_game/widgets/coach_goals_highlight.dart';
 import '../ui/core/keys/purchase_keys.dart';
 import 'route_names.dart';
 import 'training_launch.dart';
@@ -414,6 +415,7 @@ void _lesson(
             .catchError((Object _) {}),
       );
     }
+    context.read<CourseDownloadRepository>().prefetchNextVoice(lesson.groupId);
   }
   final destination = Uri(
     path:
@@ -652,6 +654,16 @@ class _Guide extends StatelessWidget {
                       highlight: 'meta_capitulo_1',
                     )
                   : null,
+              // T87: a parte que o Treinador de partidas mandou estudar.
+              focus: switch (GoRouterState.of(context)
+                  .uri
+                  .queryParameters['destaque']) {
+                final id? when id.isNotEmpty => CoachGoalsHighlight(
+                  lessonId: id,
+                  onOpen: (l) => _lesson(context, l, origin: 'treinador'),
+                ),
+                _ => null,
+              },
             ),
           );
         },

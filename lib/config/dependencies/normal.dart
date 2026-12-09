@@ -1,3 +1,7 @@
+import '../../data/repositories/ads/ads_repository.dart';
+import '../../data/services/ads_service.dart';
+import '../ambiente.dart';
+import '../loja.dart';
 import '../../data/repositories/alerts/alerts_repository.dart';
 import '../../data/repositories/alerts/region_prompt_repository.dart';
 import '../../data/repositories/campaign/campaign_repository.dart';
@@ -33,6 +37,7 @@ import '../../data/repositories/tablebase/script_table_repository.dart';
 import '../../data/repositories/training/training_repository_local.dart';
 import '../../data/repositories/voice/voice_repository_local.dart';
 import '../../data/repositories/wiki/wiki_links_repository_asset.dart';
+import '../../data/repositories/glossary/glossary_repository_asset.dart';
 import '../../data/services/app_links_deep_link_service.dart';
 import '../../data/services/firebase/push_service.dart';
 import '../../data/services/install_referrer_service.dart';
@@ -52,6 +57,7 @@ import 'notifications.dart';
 import 'progress.dart';
 import 'store.dart';
 import 'training.dart';
+import 'coach.dart';
 
 /// A composição do app de verdade (`Dependencies.normal`), montada por área.
 Dependencies buildNormalDependencies({
@@ -65,6 +71,7 @@ Dependencies buildNormalDependencies({
   final content = ContentDependencies.create(core);
   final engines = EngineDependencies.create(core);
   final store = StoreDependencies.create(core);
+  final coach = CoachDependencies.create(core);
   late final TrainingDependencies training;
   final progress = ProgressDependencies.create(
     core,
@@ -91,6 +98,23 @@ Dependencies buildNormalDependencies({
     endgameLessons: content.endgameLessons,
     push: push,
   );
+  // O intersticial do AdMob (E1.22): bloco de teste no dev, o do CI no prod;
+  // sem bloco ou no Patrol, sem anúncio.
+  final adsService = Loja.anuncios(
+    interstitialId: AdMob.interstitialId(),
+    e2e: isE2E,
+    testAds: core.analytics.teamMode,
+  );
+  final AdsRepository ads = adsService is NoAdsService
+      ? const NoAdsRepository()
+      : ServiceAdsRepository(
+          service: adsService,
+          preferences: core.preferences,
+          flags: notifications.flags,
+          purchases: store.purchases,
+          now: core.now,
+          analytics: core.analytics,
+        );
   final now = core.now;
   final preferences = core.preferences;
   final assets = core.assets;
@@ -159,6 +183,7 @@ Dependencies buildNormalDependencies({
     blindCheckpointRepository: LocalBlindCheckpointRepository(preferences),
     surveyRepository: LocalSurveyRepository(preferences, now),
     wikiLinksRepository: AssetWikiLinksRepository(lessonContent),
+    glossaryRepository: AssetGlossaryRepository(assets),
     featuredRepository: AssetFeaturedRepository(assets),
     coursePreviewRepository: AssetCoursePreviewRepository(lessonContent),
     featuredProgressRepository: progress.featured,
@@ -171,16 +196,19 @@ Dependencies buildNormalDependencies({
     ),
     accountInviteRepository: account.invite,
     avatarRepository: account.avatars,
+    lessonVoice: content.lessonVoice,
+    voiceHousekeeping: training.voiceHousekeeping,
     photoRepository: DevicePhotoRepository(),
     mailAppRepository: const DeviceMailAppRepository(),
     analyticsRepository: core.analytics,
-    adsRepository: store.ads,
+    adsRepository: ads,
     demoAdRepository: store.demoAd,
     demoOfferRepository: store.demoOffer,
     openingOfferRepository: store.openingOffer,
     purchaseRepository: store.purchases,
     courseAccessRepository: store.courseAccess,
     courseGrantsRepository: store.courseGrants,
+    coachRepository: coach.coach,
     storeListingRepository: store.storeListing,
     feedbackRepository: account.feedback,
     dataExportRepository: account.dataExport,

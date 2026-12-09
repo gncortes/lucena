@@ -174,6 +174,46 @@ final _samples = <AnalyticsEvent>[
     aulaId: 'lucena',
     capituloId: 'ponte',
     tempo: const Duration(minutes: 1),
+    etapa: 'pratica',
+  ),
+  AnalyticsEvents.aulaEtapaInicio(
+    curso: 'pilares',
+    aulaId: 'pilares.a',
+    capituloId: 'c1',
+    etapa: 'teoria',
+    etapaN: 1,
+    etapasTotal: 3,
+    retomada: false,
+    revisao: false,
+  ),
+  AnalyticsEvents.aulaEtapaFim(
+    curso: 'pilares',
+    aulaId: 'pilares.a',
+    capituloId: 'c1',
+    etapa: 'pratica',
+    etapaN: 3,
+    tempo: const Duration(seconds: 90),
+    exercicios: 2,
+    erros: 1,
+    dicas: 1,
+  ),
+  AnalyticsEvents.aulaVozAcao(
+    curso: 'pilares',
+    aulaId: 'pilares.a',
+    capituloId: 'c1',
+    etapa: 'teoria',
+    acao: 'velocidade',
+    instante: const Duration(seconds: 42),
+    velocidade: 1.25,
+    voz: 'pronta',
+  ),
+  AnalyticsEvents.vozPacoteDownload(
+    curso: 'pilares',
+    capituloId: 'c1',
+    resultado: 'ok',
+    origem: 'aula',
+    tamanhoMb: 12,
+    tempo: const Duration(seconds: 20),
   ),
   AnalyticsEvents.finalAberto(
     finalId: 'kr_kr',
@@ -300,6 +340,7 @@ final _samples = <AnalyticsEvent>[
     via: 'play_no_app',
   ),
   AnalyticsEvents.privacidadeAnalytics(ligado: false),
+  AnalyticsEvents.privacidadeCurso(ligado: true, origem: 'curso'),
   AnalyticsEvents.dadosBaixados(resultado: 'ok'),
   AnalyticsEvents.aceiteTermos(versao: 1),
   AnalyticsEvents.screenView('/featured/:id'),
@@ -309,8 +350,8 @@ void main() {
   group('catálogo', () {
     test('tem os eventos do app (com o treino, o funil de campanha da T84, '
         'o dados_baixados, o aceite_termos e a venda do Pilares da T85) e 3 '
-        'da web', () {
-      expect(AnalyticsCatalog.app, hasLength(105));
+        'da web, com as etapas, a voz e o pacote de voz dos cursos)', () {
+      expect(AnalyticsCatalog.app, hasLength(110));
       expect(AnalyticsCatalog.web, hasLength(3));
       expect(
         AnalyticsCatalog.app.keys.toSet().intersection(

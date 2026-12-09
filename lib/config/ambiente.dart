@@ -30,16 +30,58 @@ enum Ambiente {
   };
 }
 
+/// A região das Cloud Functions do lucena-backend (`REGIAO` em
+/// `src/comum/config.ts`). Sem ela o `cloud_functions` chama `us-central1`.
+abstract final class FunctionsRegiao {
+  static const regiao = 'southamerica-east1';
+}
+
+/// O bloco intersticial do AdMob (E1.22). O id de verdade vem do CI
+/// (`--dart-define=ADMOB_INTERSTITIAL_ID`, `vars.ADMOB_INTERSTITIAL_ID` no
+/// release.yml); o App ID vai no manifest pelo `build.gradle.kts`.
+///
+/// - `dev`: sempre o bloco de teste do Google (QA e Patrol nunca pedem
+///   anúncio de verdade);
+/// - `prod`: o id do CI; sem ele, nulo, e o build fica sem anúncio (nunca o
+///   de teste em produção).
+abstract final class AdMob {
+  /// Os ids de teste oficiais do Google (developers.google.com/admob).
+  static const testAppId = 'ca-app-pub-3940256099942544~3347511713';
+  static const testInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
+
+  static const _define = String.fromEnvironment('ADMOB_INTERSTITIAL_ID');
+
+  /// O bloco que o build usa, ou nulo (sem anúncio). [define] e [ambiente]
+  /// existem para o teste.
+  static String? interstitialId({String define = _define, Ambiente? ambiente}) {
+    if (!(ambiente ?? Ambiente.atual()).isProd) return testInterstitialId;
+    final id = define.trim();
+    return id.isEmpty || id == testInterstitialId ? null : id;
+  }
+}
+
 /// O Firebase Emulator Suite para o QA (`--dart-define=FIREBASE_EMULADOR=true`),
 /// desligado por padrão e nunca no `prod`. O emulador Android enxerga o
-/// computador em [host]. As portas são as do `firebase.json`. O app usa só o
-/// Auth e o Firestore; as Functions do emulador ([functionsPort]) reagem ao
-/// Firestore dele, sem chamada do app.
+/// computador em [host]. As portas são as do `firebase.json`. O app usa o
+/// Auth, o Firestore e as Functions chamáveis do Treinador e a `liberarVoz`
+/// ([functionsPort], ver [VozLocal]); as outras Functions do emulador reagem
+/// ao Firestore dele.
 abstract final class FirebaseEmulador {
   static const host = '10.0.2.2';
-  static const authPort = 9099;
-  static const firestorePort = 8085;
-  static const functionsPort = 5001;
+  // Outra porta só quando duas frentes sobem o Emulator Suite ao mesmo tempo
+  // (`--dart-define=FIREBASE_EMULADOR_AUTH=9199`, e assim por diante).
+  static const authPort = int.fromEnvironment(
+    'FIREBASE_EMULADOR_AUTH',
+    defaultValue: 9099,
+  );
+  static const firestorePort = int.fromEnvironment(
+    'FIREBASE_EMULADOR_FIRESTORE',
+    defaultValue: 8085,
+  );
+  static const functionsPort = int.fromEnvironment(
+    'FIREBASE_EMULADOR_FUNCTIONS',
+    defaultValue: 5001,
+  );
 
   /// Se o build aponta para o emulador. [define] e [ambiente] existem para o
   /// teste.
@@ -47,4 +89,19 @@ abstract final class FirebaseEmulador {
     bool define = const bool.fromEnvironment('FIREBASE_EMULADOR'),
     Ambiente? ambiente,
   }) => define && !(ambiente ?? Ambiente.atual()).isProd;
+}
+
+/// A voz das aulas pelo emulador (`--dart-define=VOZ_LOCAL=true`): a
+/// `liberarVoz` vai para as Functions do [FirebaseEmulador] (que devolvem as
+/// URLs do servidor local do `publicar_voz.py --local`, sem Cloudflare).
+/// Também liga com o emulador inteiro. Nunca no `prod`. [define],
+/// [emulador] e [ambiente] existem para o teste.
+abstract final class VozLocal {
+  static bool ligada({
+    bool define = const bool.fromEnvironment('VOZ_LOCAL'),
+    bool? emulador,
+    Ambiente? ambiente,
+  }) =>
+      (define || (emulador ?? FirebaseEmulador.ligado(ambiente: ambiente))) &&
+      !(ambiente ?? Ambiente.atual()).isProd;
 }

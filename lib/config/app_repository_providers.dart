@@ -8,6 +8,7 @@ import '../data/repositories/achievements/achievements_repository.dart';
 import '../data/repositories/activity/activity_repository.dart';
 import '../data/repositories/ads/ads_repository.dart';
 import '../data/repositories/alerts/alerts_repository.dart';
+import '../data/repositories/glossary/glossary_repository.dart';
 import '../data/repositories/alerts/region_prompt_repository.dart';
 import '../data/repositories/analysis/analysis_repository.dart';
 import '../data/repositories/analysis/learning_analysis_repository.dart';
@@ -66,6 +67,10 @@ import '../data/repositories/rating/rating_repository.dart';
 import '../data/repositories/review/game_review_repository.dart';
 import '../data/repositories/review/review_repository.dart';
 import '../data/repositories/school/lesson_repository.dart';
+import '../data/repositories/lesson_video/lesson_video_repository.dart';
+import '../data/repositories/lesson_video/lesson_video_repository_local.dart';
+import '../data/repositories/lesson_video/video_interruptions_repository.dart';
+import '../data/repositories/lesson_video/video_interruptions_repository_device.dart';
 import '../data/repositories/school/lesson_script_repository.dart';
 import '../data/repositories/school/school_progress_repository.dart';
 import '../data/repositories/school/star_challenge_repository.dart';
@@ -79,9 +84,15 @@ import '../data/repositories/sync/sync_scheduler.dart';
 import '../data/repositories/tablebase/kpk_repository.dart';
 import '../data/repositories/tablebase/script_table_repository.dart';
 import '../data/repositories/training/course_download_repository.dart';
+import '../data/repositories/coach/trivia_repository.dart';
+import '../data/repositories/coach/your_game_filter_repository.dart';
+import '../data/repositories/coach/coach_preferences.dart';
+import '../data/repositories/coach/coach_repository.dart';
 import '../data/repositories/training/course_training_repository.dart'
     as course_training;
 import '../data/repositories/training/demo_offer_repository.dart';
+import '../data/repositories/lesson_voice/lesson_voice_housekeeping.dart';
+import '../data/repositories/lesson_voice/lesson_voice_repository.dart';
 import '../data/repositories/training/training_endgame_content.dart';
 import '../data/repositories/training/training_history_source.dart';
 import '../data/repositories/training/training_repository.dart';
@@ -89,6 +100,7 @@ import '../data/repositories/training/training_school_content.dart';
 import '../data/repositories/update/app_update_repository.dart';
 import '../data/repositories/voice/voice_repository.dart';
 import '../data/repositories/week/week_repository.dart';
+import '../data/services/asset_service.dart';
 import '../data/services/preferences_service.dart';
 import '../domain/models/app_version.dart';
 import '../domain/use_cases/now.dart';
@@ -112,6 +124,7 @@ List<RepositoryProvider<Object?>> appRepositoryProviders(
   ..._home(deps),
   ..._care(deps),
   ..._store(deps),
+  ..._coach(deps),
 ];
 
 /// O app em si: relógio, versão, preferências, estatísticas e links.
@@ -209,6 +222,19 @@ _Providers _game(Dependencies deps) => [
         deps.learningAnalysisRepository ??
         LearningAnalysisRepository(PreferencesService()),
   ),
+  // A aula em vídeo: onde parou, os ajustes e o que a pausa (L3).
+  RepositoryProvider<LessonVideoRepository>(
+    create: (_) => LocalLessonVideoRepository(PreferencesService()),
+  ),
+  RepositoryProvider<VideoInterruptionsRepository>(
+    create: (_) => DeviceVideoInterruptionsRepository(),
+  ),
+  // A voz gravada da aula (L4): sem ela, a aula fica em modo leitura.
+  if (deps.lessonVoice case final voice?)
+    RepositoryProvider<LessonVoiceRepository>.value(value: voice),
+  // A arrumação da voz (o que sai do disco e a pré-carga do seguinte).
+  if (deps.voiceHousekeeping case final housekeeping?)
+    RepositoryProvider<LessonVoiceHousekeeping>.value(value: housekeeping),
   RepositoryProvider<DeepAnalysisRepository>.value(
     value: deps.deepAnalysisRepository,
   ),
@@ -319,6 +345,10 @@ _Providers _home(Dependencies deps) => [
 /// A opinião de quem usa: pesquisa, feedback e o pedido de avaliação.
 _Providers _care(Dependencies deps) => [
   RepositoryProvider<SurveyRepository>.value(value: deps.surveyRepository),
+  RepositoryProvider<GlossaryRepository>.value(value: deps.glossaryRepository),
+  RepositoryProvider<ConnectivityRepository>.value(
+    value: deps.connectivityRepository,
+  ),
   RepositoryProvider<FeedbackRepository>.value(value: deps.feedbackRepository),
   RepositoryProvider<FeedbackDraftRepository>.value(
     value: deps.feedbackDraftRepository,
@@ -345,5 +375,20 @@ _Providers _store(Dependencies deps) => [
   RepositoryProvider<PurchaseRepository>.value(value: deps.purchaseRepository),
   RepositoryProvider<StoreListingRepository>.value(
     value: deps.storeListingRepository,
+  ),
+];
+
+/// O Treinador de partidas (T87): conta ligada, filtros, preferências e o
+/// Livro de Curiosidades.
+_Providers _coach(Dependencies deps) => [
+  RepositoryProvider<CoachRepository>.value(value: deps.coachRepository),
+  RepositoryProvider<YourGameFilterRepository>(
+    create: (_) => YourGameFilterRepository(PreferencesService()),
+  ),
+  RepositoryProvider<CoachPreferences>(
+    create: (_) => CoachPreferences(PreferencesService()),
+  ),
+  RepositoryProvider<TriviaRepository>(
+    create: (_) => AssetTriviaRepository(const AssetService()),
   ),
 ];

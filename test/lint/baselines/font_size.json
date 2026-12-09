@@ -1,6 +1,7 @@
 {
   "lib/ui/account/widgets/account_consent_screen.dart": 2,
   "lib/ui/catalog/widgets/catalog_screen.dart": 1,
+  "lib/ui/coach_your_game/widgets/focus_card.dart": 1,
   "lib/ui/core/motion/abertura_animada.dart": 2,
   "lib/ui/core/widgets/course/chapter_lesson_list.dart": 2,
   "lib/ui/core/widgets/course/course_chapter_layout.dart": 1,
@@ -29,7 +30,7 @@
   "lib/ui/gift_opening/widgets/gift_opening_screen.dart": 2,
   "lib/ui/home/widgets/home_screen.dart": 1,
   "lib/ui/home/widgets/player_card.dart": 1,
-  "lib/ui/learning_analysis/widgets/learning_analysis_screen.dart": 11,
+  "lib/ui/learning_analysis/widgets/learning_analysis_screen.dart": 12,
   "lib/ui/legal/widgets/legal_sheet.dart": 4,
   "lib/ui/lesson_ad/widgets/lesson_ad_screen.dart": 3,
   "lib/ui/lesson_end/widgets/course_completed_screen.dart": 1,

@@ -38,18 +38,18 @@ Fim.
     ]);
   });
 
-  test('os textos embarcados: 16 seções nos Termos e 13 na Política', () {
+  test('os textos embarcados (v2): 17 seções nos Termos e 14 na Política', () {
     final terms = LegalDocument.parse(
       File('assets/legal/termos_pt.md').readAsStringSync(),
     );
     final privacy = LegalDocument.parse(
       File('assets/legal/privacidade_pt.md').readAsStringSync(),
     );
-    expect(terms.sections, hasLength(16));
-    expect(privacy.sections, hasLength(13));
+    expect(terms.sections, hasLength(17));
+    expect(privacy.sections, hasLength(14));
     expect(
-      privacy.sections[1].blocks.whereType<LegalTable>().single.rows,
-      hasLength(10),
+      privacy.sections[2].blocks.whereType<LegalTable>().single.rows,
+      hasLength(12),
     );
   });
 
@@ -103,10 +103,14 @@ Fim.
     }
   });
 
-  test('Termos e Política dão o mesmo nome fantasia', () {
+  // v2 (08/11): o desenvolvedor é a GNC Apps, com CNPJ, sem nome nem
+  // endereço do dono.
+  test('Termos e Política dão o mesmo desenvolvedor', () {
     for (final arquivo in ['termos_pt.md', 'privacidade_pt.md']) {
       final text = File('assets/legal/$arquivo').readAsStringSync();
-      expect(text, contains('nome fantasia [NOME FANTASIA]'), reason: arquivo);
+      expect(text, contains('GNC Apps'), reason: arquivo);
+      expect(text, contains('CNPJ 40.874.512/0001-00'), reason: arquivo);
+      expect(text, isNot(contains('endereço em')), reason: arquivo);
       expect(text, isNot(contains('nome fantasia Lucena')), reason: arquivo);
     }
   });

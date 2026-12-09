@@ -13713,7 +13713,7 @@
   "@venPendingOk": {
     "description": "Botão da compra pendente (H-VEN-06)."
   },
-  "venRestoreText": "Bought on another device or on the website? We look for the purchase in the account {email}.",
+  "venRestoreText": "Already bought it? Sign in to your account to unlock it. We look for the purchase in the account {email}.",
   "@venRestoreText": {
     "description": "Restaurar compra (H-VEN-08).",
     "placeholders": {
@@ -13738,7 +13738,7 @@
   "@venRestoredText": {
     "description": "Compra restaurada (H-VEN-08)."
   },
-  "venRestoredSite": "You bought on the website. The full course is unlocked on this account.",
+  "venRestoredSite": "Your access is unlocked on your account.",
   "@venRestoredSite": {
     "description": "Compra do site restaurada (H-VEN-08)."
   },
@@ -13762,11 +13762,11 @@
   "@venSiteBar": {
     "description": "App bar de Comprou pelo site (H-VEN-08)."
   },
-  "venSiteTitle": "Bought on the website?",
+  "venSiteTitle": "Already bought it?",
   "@venSiteTitle": {
     "description": "Comprou pelo site (H-VEN-08)."
   },
-  "venSiteText": "Sign in with the same email or Google account you used to buy and the course is unlocked.",
+  "venSiteText": "Sign in to your account with the same email or Google account you used to buy and the course is unlocked.",
   "@venSiteText": {
     "description": "Comprou pelo site (H-VEN-08)."
   },
@@ -13877,7 +13877,7 @@
       }
     }
   },
-  "venBoughtSite": "Bought on {date}, on the website",
+  "venBoughtSite": "Bought on {date}",
   "@venBoughtSite": {
     "description": "Cartão do curso no Perfil, compra do site (H-VEN-09).",
     "placeholders": {
@@ -13953,7 +13953,7 @@
   "@conCompraText": {
     "description": "Texto da conta pedida ao comprar o Pilares (H-CON-05)."
   },
-  "conCompraDevices": "Pillars shows up on any phone, even if bought on the website",
+  "conCompraDevices": "Pillars shows up on any phone where you sign in to your account",
   "@conCompraDevices": {
     "description": "Benefício da conta pedida ao comprar (H-CON-05)."
   },
@@ -14544,5 +14544,1742 @@
         "type": "int"
       }
     }
+  },
+  "treinadorTitle": "Analysis",
+  "@treinadorTitle": {
+    "description": "T87 Treinador: shell AppBar title and Home tile title"
+  },
+  "treinadorHomeBody": "Train with your own games",
+  "@treinadorHomeBody": {
+    "description": "T87 Treinador: Home tile subtitle"
+  },
+  "treinadorTabHoje": "Today",
+  "@treinadorTabHoje": {
+    "description": "T87 Treinador: bottom tab"
+  },
+  "treinadorTabPartidas": "Games",
+  "@treinadorTabPartidas": {
+    "description": "T87 Treinador: bottom tab"
+  },
+  "treinadorTabSeuJogo": "Your game",
+  "@treinadorTabSeuJogo": {
+    "description": "T87 Treinador: bottom tab"
+  },
+  "treinadorSeuJogoEmBreve": "Soon: where you go wrong the most.",
+  "@treinadorSeuJogoEmBreve": {
+    "description": "T87 Treinador: placeholder of the Your game tab"
+  },
+  "treinadorLichess": "Lichess",
+  "@treinadorLichess": {
+    "description": "T87 Treinador: platform name"
+  },
+  "treinadorChesscom": "chess.com",
+  "@treinadorChesscom": {
+    "description": "T87 Treinador: platform name"
+  },
+  "treinadorUltimaPartida": "Your last game",
+  "@treinadorUltimaPartida": {
+    "description": "T87 Treinador: Today tab section"
+  },
+  "treinadorVerPartida": "See the game",
+  "@treinadorVerPartida": {
+    "description": "T87 Treinador: Today tab button"
+  },
+  "treinadorParaFazer": "Exercises to do",
+  "@treinadorParaFazer": {
+    "description": "T87 Treinador: Today tab section"
+  },
+  "treinadorHojeVazio": "Play a game on {platform} and it shows up here.",
+  "@treinadorHojeVazio": {
+    "description": "T87 Treinador: empty state without games",
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorHojeEmDia": "You finished the exercises of every analyzed game.",
+  "@treinadorHojeEmDia": {
+    "description": "T87 Treinador: Today tab with nothing pending"
+  },
+  "treinadorRitmoBullet": "Bullet",
+  "@treinadorRitmoBullet": {
+    "description": "T87 Treinador: time control"
+  },
+  "treinadorRitmoBlitz": "Blitz",
+  "@treinadorRitmoBlitz": {
+    "description": "T87 Treinador: time control"
+  },
+  "treinadorRitmoRapida": "Rapid",
+  "@treinadorRitmoRapida": {
+    "description": "T87 Treinador: time control"
+  },
+  "treinadorCorBrancas": "White",
+  "@treinadorCorBrancas": {
+    "description": "T87 Treinador: side played"
+  },
+  "treinadorCorPretas": "Black",
+  "@treinadorCorPretas": {
+    "description": "T87 Treinador: side played"
+  },
+  "treinadorQuandoHoje": "Today",
+  "@treinadorQuandoHoje": {
+    "description": "T87 Treinador: when the game was played"
+  },
+  "treinadorQuandoOntem": "Yesterday",
+  "@treinadorQuandoOntem": {
+    "description": "T87 Treinador: when the game was played"
+  },
+  "treinadorQuandoDias": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@treinadorQuandoDias": {
+    "description": "T87 Treinador: when the game was played",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorLetraVitoria": "W",
+  "@treinadorLetraVitoria": {
+    "description": "T87 Treinador: result square letter (win)"
+  },
+  "treinadorLetraDerrota": "L",
+  "@treinadorLetraDerrota": {
+    "description": "T87 Treinador: result square letter (loss)"
+  },
+  "treinadorLetraEmpate": "D",
+  "@treinadorLetraEmpate": {
+    "description": "T87 Treinador: result square letter (draw)"
+  },
+  "treinadorVitoria": "Win",
+  "@treinadorVitoria": {
+    "description": "T87 Treinador: result name"
+  },
+  "treinadorDerrota": "Loss",
+  "@treinadorDerrota": {
+    "description": "T87 Treinador: result name"
+  },
+  "treinadorEmpate": "Draw",
+  "@treinadorEmpate": {
+    "description": "T87 Treinador: result name"
+  },
+  "treinadorEstadoNova": "Ready to analyze",
+  "@treinadorEstadoNova": {
+    "description": "T87 Treinador: game row state"
+  },
+  "treinadorEstadoAnalisando": "Analyzing…",
+  "@treinadorEstadoAnalisando": {
+    "description": "T87 Treinador: game row state"
+  },
+  "treinadorEstadoExercicios": "{done} of {total} exercises done",
+  "@treinadorEstadoExercicios": {
+    "description": "T87 Treinador: game row state",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorEstadoCompleta": "{right} of {total} right",
+  "@treinadorEstadoCompleta": {
+    "description": "T87 Treinador: game row state",
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorEstadoSemExercicios": "No exercises in this game",
+  "@treinadorEstadoSemExercicios": {
+    "description": "T87 Treinador: game row state"
+  },
+  "treinadorEstadoErro": "Could not analyze",
+  "@treinadorEstadoErro": {
+    "description": "T87 Treinador: game row state"
+  },
+  "treinadorEstadoBloqueada": "Summary in the analysis plan",
+  "@treinadorEstadoBloqueada": {
+    "description": "T87 Treinador: locked game row"
+  },
+  "treinadorFiltroRitmo": "Time control",
+  "@treinadorFiltroRitmo": {
+    "description": "T87 Treinador: filter group"
+  },
+  "treinadorFiltroResultado": "Result",
+  "@treinadorFiltroResultado": {
+    "description": "T87 Treinador: filter group"
+  },
+  "treinadorFiltroTodos": "All",
+  "@treinadorFiltroTodos": {
+    "description": "T87 Treinador: filter chip"
+  },
+  "treinadorFiltroVitorias": "Wins",
+  "@treinadorFiltroVitorias": {
+    "description": "T87 Treinador: filter chip"
+  },
+  "treinadorFiltroDerrotas": "Losses",
+  "@treinadorFiltroDerrotas": {
+    "description": "T87 Treinador: filter chip"
+  },
+  "treinadorFiltroEmpates": "Draws",
+  "@treinadorFiltroEmpates": {
+    "description": "T87 Treinador: filter chip"
+  },
+  "treinadorPartidasVazio": "No games with these filters.",
+  "@treinadorPartidasVazio": {
+    "description": "T87 Treinador: filter empty state"
+  },
+  "treinadorLimparFiltros": "Clear filters",
+  "@treinadorLimparFiltros": {
+    "description": "T87 Treinador: filter empty state button"
+  },
+  "treinadorSemPlanoTitulo": "Game trainer",
+  "@treinadorSemPlanoTitulo": {
+    "description": "T87 Treinador: no-plan box title"
+  },
+  "treinadorSemPlanoTexto": "With the analysis plan, every new game turns into exercises. Without it, you get 2 free analyses a week.",
+  "@treinadorSemPlanoTexto": {
+    "description": "T87 Treinador: no-plan box body"
+  },
+  "treinadorConhecerPlano": "See the analysis plan",
+  "@treinadorConhecerPlano": {
+    "description": "T87 Treinador: no-plan box button"
+  },
+  "treinadorLigarTitulo": "Where do you play?",
+  "@treinadorLigarTitulo": {
+    "description": "T87 Treinador: link account title"
+  },
+  "treinadorLigarTexto": "Link your account and we turn your mistakes into exercises. The first analysis is free.",
+  "@treinadorLigarTexto": {
+    "description": "T87 Treinador: link account body"
+  },
+  "treinadorUsuarioNo": "Your {platform} username",
+  "@treinadorUsuarioNo": {
+    "description": "T87 Treinador: username field label",
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorLigarConta": "Link account",
+  "@treinadorLigarConta": {
+    "description": "T87 Treinador: link account button"
+  },
+  "treinadorHojeUltima": "Last game",
+  "@treinadorHojeUltima": {
+    "description": "T87 Treinador: aba Hoje: rótulo dentro do cartão"
+  },
+  "treinadorHojeParaFazer": "To do now",
+  "@treinadorHojeParaFazer": {
+    "description": "T87 Treinador: aba Hoje: título da lista"
+  },
+  "treinadorHojeExercicio": "Position from your game against {opponent}, move {move}.",
+  "@treinadorHojeExercicio": {
+    "description": "T87 Treinador: aba Hoje: subtítulo do exercício pendente",
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      },
+      "move": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorListaSeparador": " · ",
+  "@treinadorListaSeparador": {
+    "description": "T87 Treinador: separador entre ritmo, cor, abertura e quando"
+  },
+  "treinadorListaTodas": "All",
+  "@treinadorListaTodas": {
+    "description": "T87 Treinador: chip de resultado: todas as partidas"
+  },
+  "treinadorListaPrecisao": "Accuracy {precision}% · {total, plural, =0{{right} of 0 exercises right} =1{{right} of 1 exercise right} other{{right} of {total} exercises right}}",
+  "@treinadorListaPrecisao": {
+    "description": "T87 Treinador: estado da partida com os exercícios feitos",
+    "placeholders": {
+      "precision": {
+        "type": "int"
+      },
+      "right": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorListaPartidas": "{count, plural, =0{no games} =1{1 game} other{{count} games}}",
+  "@treinadorListaPartidas": {
+    "description": "T87 Treinador: contagem da lista: sem filtro de resultado",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorListaVitorias": "{count, plural, =0{no wins} =1{1 win} other{{count} wins}}",
+  "@treinadorListaVitorias": {
+    "description": "T87 Treinador: contagem da lista: vitórias",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorListaDerrotas": "{count, plural, =0{no losses} =1{1 loss} other{{count} losses}}",
+  "@treinadorListaDerrotas": {
+    "description": "T87 Treinador: contagem da lista: derrotas",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorListaEmpates": "{count, plural, =0{no draws} =1{1 draw} other{{count} draws}}",
+  "@treinadorListaEmpates": {
+    "description": "T87 Treinador: contagem da lista: empates",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorListaContagemRitmo": "{count, plural, =0{{name} in {pace}} other{{name} in {pace}, most recent first}}",
+  "@treinadorListaContagemRitmo": {
+    "description": "T87 Treinador: linha de contagem com o filtro de ritmo",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorListaContagemSite": "{count, plural, =0{{name} on {platform}} other{{name} on {platform}, most recent first}}",
+  "@treinadorListaContagemSite": {
+    "description": "T87 Treinador: linha de contagem sem filtro de ritmo",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorLigarTituloConta": "Link your account",
+  "@treinadorLigarTituloConta": {
+    "description": "T87 Treinador: ligar conta: título"
+  },
+  "treinadorLigarTextoConta": "The trainer reads the games you play on Lichess or chess.com and shows where you went wrong.",
+  "@treinadorLigarTextoConta": {
+    "description": "T87 Treinador: ligar conta: texto"
+  },
+  "treinadorLigarBotao": "Link {platform}",
+  "@treinadorLigarBotao": {
+    "description": "T87 Treinador: ligar conta: botão do site",
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorLigarPrivacidade": "We only read public games. You can unlink whenever you want.",
+  "@treinadorLigarPrivacidade": {
+    "description": "T87 Treinador: ligar conta: nota de privacidade"
+  },
+  "treinadorHojeTema": "{theme, select, mate{Mate} garfo{Fork} peca_solta{Loose piece} xeque_duplo{Double check} xeque_descoberto{Discovered check} promocao{Promotion} other{{fallback}}}",
+  "@treinadorHojeTema": {
+    "description": "T87 Treinador: aba Hoje: nome do tema do exercício; other mostra o texto de reserva",
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      },
+      "fallback": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorTrocarSite": "Change site",
+  "@treinadorTrocarSite": {
+    "description": "T87 Treinador: go back to platform choice"
+  },
+  "treinadorContaNaoExiste": "We could not find this user on {platform}.",
+  "@treinadorContaNaoExiste": {
+    "description": "T87 Treinador: link account error",
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorContaSemResposta": "No answer from the server. Check your internet and try again.",
+  "@treinadorContaSemResposta": {
+    "description": "T87 Treinador: link account error"
+  },
+  "treinadorLichessTexto": "To confirm the account is yours, sign in to Lichess and allow Lucena.",
+  "@treinadorLichessTexto": {
+    "description": "T87 Treinador: link Lichess account (login proves ownership)"
+  },
+  "treinadorContaMuitasTentativas": "Too many tries today. Try again tomorrow.",
+  "@treinadorContaMuitasTentativas": {
+    "description": "T87 Treinador: link Lichess account (login proves ownership)"
+  },
+  "treinadorContaSemPlano": "Linking an account needs the analysis plan.",
+  "@treinadorContaSemPlano": {
+    "description": "T87 Treinador: link account error"
+  },
+  "treinadorContaSemLogin": "Sign in to Lucena to link your account.",
+  "@treinadorContaSemLogin": {
+    "description": "T87 Treinador: link account error"
+  },
+  "treinadorInicioTitulo": "Your game",
+  "@treinadorInicioTitulo": {
+    "description": "T87 Treinador: start screen title"
+  },
+  "treinadorComoFunciona": "How it works",
+  "@treinadorComoFunciona": {
+    "description": "T87 Treinador: start screen section"
+  },
+  "treinadorPasso1": "We review every move of the game.",
+  "@treinadorPasso1": {
+    "description": "T87 Treinador: how it works step 1"
+  },
+  "treinadorPasso2": "We pick the moments where you could do better.",
+  "@treinadorPasso2": {
+    "description": "T87 Treinador: how it works step 2"
+  },
+  "treinadorPasso3": "You train those moves as exercises.",
+  "@treinadorPasso3": {
+    "description": "T87 Treinador: how it works step 3"
+  },
+  "treinadorAnalisar": "Analyze the game",
+  "@treinadorAnalisar": {
+    "description": "T87 Treinador: start button (new game)"
+  },
+  "treinadorComecar": "Start the exercises",
+  "@treinadorComecar": {
+    "description": "T87 Treinador: start button (analyzed game)"
+  },
+  "treinadorContinuar": "Continue ({done} of {total})",
+  "@treinadorContinuar": {
+    "description": "T87 Treinador: start button (half done)",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorVerPartidas": "See all games",
+  "@treinadorVerPartidas": {
+    "description": "T87 Treinador: start screen secondary"
+  },
+  "treinadorCarregandoTitulo": "Analyzing your game",
+  "@treinadorCarregandoTitulo": {
+    "description": "T87 Treinador: wait screen title"
+  },
+  "treinadorEsperaPreparando": "Preparing your exercises",
+  "@treinadorEsperaPreparando": {
+    "description": "T87 Treinador: rotating wait phrase 1 (reassuring, not a literal step)"
+  },
+  "treinadorEsperaSeparando": "Picking the moves that teach the most",
+  "@treinadorEsperaSeparando": {
+    "description": "T87 Treinador: rotating wait phrase 2 (reassuring, not a literal step)"
+  },
+  "treinadorEsperaMontando": "Putting your training together",
+  "@treinadorEsperaMontando": {
+    "description": "T87 Treinador: rotating wait phrase 3 (reassuring, not a literal step)"
+  },
+  "treinadorEsperaQuaseLa": "Almost there",
+  "@treinadorEsperaQuaseLa": {
+    "description": "T87 Treinador: rotating wait phrase 4 (reassuring, not a literal step)"
+  },
+  "treinadorPorcentagem": "{percent}%",
+  "@treinadorPorcentagem": {
+    "description": "T87 Treinador: wait percentage",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorVoceSabia": "Did you know?",
+  "@treinadorVoceSabia": {
+    "description": "T87 Treinador: curiosity card title"
+  },
+  "treinadorOutraCuriosidade": "Another fact",
+  "@treinadorOutraCuriosidade": {
+    "description": "T87 Treinador: curiosity button"
+  },
+  "treinadorMeAvise": "Let me know when it ends",
+  "@treinadorMeAvise": {
+    "description": "T87 Treinador: wait screen button"
+  },
+  "treinadorErroTitulo": "We could not analyze this game",
+  "@treinadorErroTitulo": {
+    "description": "T87 Treinador: error screen title"
+  },
+  "treinadorErroTexto": "Try again in a little while.",
+  "@treinadorErroTexto": {
+    "description": "T87 Treinador: error screen body"
+  },
+  "treinadorErroVariante": "This game is a variant, and the trainer only analyzes standard chess.",
+  "@treinadorErroVariante": {
+    "description": "T87 Treinador: error screen body (variant)"
+  },
+  "treinadorRecusado": "This month's analyses are over. They come back next month.",
+  "@treinadorRecusado": {
+    "description": "T87 Treinador: snackbar: monthly cap"
+  },
+  "treinadorPedidoFalhou": "Could not ask for the analysis. Try again.",
+  "@treinadorPedidoFalhou": {
+    "description": "T87 Treinador: snackbar: request failed"
+  },
+  "treinadorExercicioTitulo": "Exercise {n} of {total}",
+  "@treinadorExercicioTitulo": {
+    "description": "T87 Treinador: exercise AppBar title",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorEnunciadoPadrao": "Find the best move.",
+  "@treinadorEnunciadoPadrao": {
+    "description": "T87 Treinador: fallback prompt"
+  },
+  "treinadorAcertoPadrao": "Correct, that is the move.",
+  "@treinadorAcertoPadrao": {
+    "description": "T87 Treinador: fallback right"
+  },
+  "treinadorErroPadrao": "That is not it. Look at the position again.",
+  "@treinadorErroPadrao": {
+    "description": "T87 Treinador: fallback wrong"
+  },
+  "treinadorSolucaoPadrao": "The arrow shows the right move.",
+  "@treinadorSolucaoPadrao": {
+    "description": "T87 Treinador: fallback solution"
+  },
+  "treinadorProximo": "Next exercise",
+  "@treinadorProximo": {
+    "description": "T87 Treinador: exercise button"
+  },
+  "treinadorVerPontuacao": "See the score",
+  "@treinadorVerPontuacao": {
+    "description": "T87 Treinador: exercise button (last)"
+  },
+  "treinadorEstrelas": "{count, plural, =1{Difficulty: 1 star} other{Difficulty: {count} stars}}",
+  "@treinadorEstrelas": {
+    "description": "T87 Treinador: stars semantics",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorFimPerfeito": "Perfect!",
+  "@treinadorFimPerfeito": {
+    "description": "T87 Treinador: end title"
+  },
+  "treinadorFimBom": "Very good!",
+  "@treinadorFimBom": {
+    "description": "T87 Treinador: end title"
+  },
+  "treinadorFimAprovado": "Good work",
+  "@treinadorFimAprovado": {
+    "description": "T87 Treinador: end title"
+  },
+  "treinadorFimAbaixo": "Worth reviewing",
+  "@treinadorFimAbaixo": {
+    "description": "T87 Treinador: end title"
+  },
+  "treinadorFimSubtitulo": "Your game against {adversario} · {cadencia}",
+  "@treinadorFimSubtitulo": {
+    "description": "T87 Treinador: end subtitle with the time control",
+    "placeholders": {
+      "adversario": {
+        "type": "String"
+      },
+      "cadencia": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorFimSubtituloSemCadencia": "Your game against {adversario}",
+  "@treinadorFimSubtituloSemCadencia": {
+    "description": "T87 Treinador: end subtitle when the game has no time control",
+    "placeholders": {
+      "adversario": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorFimBolinhaCerta": "Exercise {n}: right",
+  "@treinadorFimBolinhaCerta": {
+    "description": "T87 Treinador: end dot semantics, right",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorFimBolinhaErrada": "Exercise {n}: wrong",
+  "@treinadorFimBolinhaErrada": {
+    "description": "T87 Treinador: end dot semantics, wrong",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorFimCertos": "{right} of {total} right",
+  "@treinadorFimCertos": {
+    "description": "T87 Treinador: end score",
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorFimPontos": "{count, plural, =1{1 point} other{{count} points}}",
+  "@treinadorFimPontos": {
+    "description": "T87 Treinador: end points",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorFimVikPerfeito": "You found every move. Bring that focus to your next game.",
+  "@treinadorFimVikPerfeito": {
+    "description": "T87 Treinador: Viktor at the end"
+  },
+  "treinadorFimVikBom": "Good result. Review the moves you missed in the analysis.",
+  "@treinadorFimVikBom": {
+    "description": "T87 Treinador: Viktor at the end"
+  },
+  "treinadorFimVikAbaixo": "These moves cost you in this game. The analysis shows each one calmly.",
+  "@treinadorFimVikAbaixo": {
+    "description": "T87 Treinador: Viktor at the end"
+  },
+  "treinadorVerAnalise": "See the full analysis",
+  "@treinadorVerAnalise": {
+    "description": "T87 Treinador: end and summary button"
+  },
+  "treinadorOndeErra": "Where you go wrong the most",
+  "@treinadorOndeErra": {
+    "description": "T87 Treinador: end button"
+  },
+  "treinadorResumoTitulo": "Game summary",
+  "@treinadorResumoTitulo": {
+    "description": "T87 Treinador: summary title"
+  },
+  "treinadorPrecisao": "Accuracy",
+  "@treinadorPrecisao": {
+    "description": "T87 Treinador: summary label"
+  },
+  "treinadorPrecisaoValor": "{percent}%",
+  "@treinadorPrecisaoValor": {
+    "description": "T87 Treinador: accuracy value",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorExercicios": "Exercises",
+  "@treinadorExercicios": {
+    "description": "T87 Treinador: summary section"
+  },
+  "treinadorPrecisaoPorFase": "Accuracy by phase",
+  "@treinadorPrecisaoPorFase": {
+    "description": "T87 Treinador: summary section"
+  },
+  "treinadorFaseAbertura": "Opening",
+  "@treinadorFaseAbertura": {
+    "description": "T87 Treinador: phase"
+  },
+  "treinadorFaseMeio": "Middlegame",
+  "@treinadorFaseMeio": {
+    "description": "T87 Treinador: phase"
+  },
+  "treinadorFaseFinal": "Endgame",
+  "@treinadorFaseFinal": {
+    "description": "T87 Treinador: phase"
+  },
+  "treinadorPosicoesChave": "Key positions",
+  "@treinadorPosicoesChave": {
+    "description": "T87 Treinador: summary section"
+  },
+  "treinadorLance": "Move {n}",
+  "@treinadorLance": {
+    "description": "T87 Treinador: key position row",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorRefazer": "Redo the exercises",
+  "@treinadorRefazer": {
+    "description": "T87 Treinador: summary button"
+  },
+  "treinadorPartidaComecarAnalise": "Start the analysis",
+  "@treinadorPartidaComecarAnalise": {
+    "description": "T87 Treinador: Game screen: primary button on a new game"
+  },
+  "treinadorPartidaVerMinhas": "See my games",
+  "@treinadorPartidaVerMinhas": {
+    "description": "T87 Treinador: Game screen: outlined button back to the list"
+  },
+  "treinadorPartidaPasso1Titulo": "{n, plural, =0{Exercises} =1{1 exercise} other{{n} exercises}}",
+  "@treinadorPartidaPasso1Titulo": {
+    "description": "T87 Treinador: Game screen: how it works, item 1 title",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorPartidaPasso1TituloAte": "{n, plural, =1{Up to 1 exercise} other{Up to {n} exercises}}",
+  "@treinadorPartidaPasso1TituloAte": {
+    "description": "T87 Treinador: Game screen before the analysis: at most n exercises (the real count comes after)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorPartidaPasso1Texto": "Key positions that decided the game.",
+  "@treinadorPartidaPasso1Texto": {
+    "description": "T87 Treinador: Game screen: how it works, item 1 text"
+  },
+  "treinadorPartidaPasso2Titulo": "Think before you move",
+  "@treinadorPartidaPasso2Titulo": {
+    "description": "T87 Treinador: Game screen: how it works, item 2 title"
+  },
+  "treinadorPartidaPasso2Texto": "Look at the threats on both sides before choosing the move.",
+  "@treinadorPartidaPasso2Texto": {
+    "description": "T87 Treinador: Game screen: how it works, item 2 text"
+  },
+  "treinadorPartidaPasso3Titulo": "Then, the whole game",
+  "@treinadorPartidaPasso3Titulo": {
+    "description": "T87 Treinador: Game screen: how it works, item 3 title"
+  },
+  "treinadorPartidaPasso3Texto": "With the score and the annotated moves.",
+  "@treinadorPartidaPasso3Texto": {
+    "description": "T87 Treinador: Game screen: how it works, item 3 text"
+  },
+  "treinadorEsperaSubtitulo": "We are going through your game move by move. It may take a few minutes.",
+  "@treinadorEsperaSubtitulo": {
+    "description": "T87 Treinador: Waiting screen: subtitle under the progress bar"
+  },
+  "treinadorEsperaNota": "You can leave the app: we will tell you when the exercises are ready.",
+  "@treinadorEsperaNota": {
+    "description": "T87 Treinador: Waiting screen: note above the notify button"
+  },
+  "treinadorFilaFrase": "Your game is in the queue",
+  "@treinadorFilaFrase": {
+    "description": "T87 Treinador: Waiting screen: free queue, phrase beside the bar"
+  },
+  "treinadorFilaSubtitulo": "The analysis starts as soon as it is its turn.",
+  "@treinadorFilaSubtitulo": {
+    "description": "T87 Treinador: Waiting screen: free queue, subtitle"
+  },
+  "treinadorResumoContra": "Against {nome}",
+  "@treinadorResumoContra": {
+    "description": "T87 Treinador: Summary: title with the opponent",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorResumoSuaPrecisao": "Your accuracy",
+  "@treinadorResumoSuaPrecisao": {
+    "description": "T87 Treinador: Summary: accuracy card label"
+  },
+  "treinadorResumoExerciciosNota": "right in the analysis",
+  "@treinadorResumoExerciciosNota": {
+    "description": "T87 Treinador: Summary: exercises card note"
+  },
+  "treinadorResumoLanceTema": "Move {n} · {tema}",
+  "@treinadorResumoLanceTema": {
+    "description": "T87 Treinador: Summary: key position title",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "tema": {
+        "type": "String"
+      }
+    }
+  },
+  "treinadorResumoTipoAdversario": "Opponent's resource",
+  "@treinadorResumoTipoAdversario": {
+    "description": "T87 Treinador: Summary: key position type"
+  },
+  "treinadorResumoTipoProfilaxia": "Stop the threat",
+  "@treinadorResumoTipoProfilaxia": {
+    "description": "T87 Treinador: Summary: key position type"
+  },
+  "treinadorResumoTipoSeuMelhor": "Your best move",
+  "@treinadorResumoTipoSeuMelhor": {
+    "description": "T87 Treinador: Summary: key position type"
+  },
+  "treinadorResumoTipoDecisivo": "Deciding move",
+  "@treinadorResumoTipoDecisivo": {
+    "description": "T87 Treinador: Summary: key position type"
+  },
+  "treinadorResumoSemValor": "–",
+  "@treinadorResumoSemValor": {
+    "description": "T87 Treinador: Summary: value when there is no number"
+  },
+  "treinadorResumoAcertosDeTotal": "{right} of {total}",
+  "@treinadorResumoAcertosDeTotal": {
+    "description": "T87 Treinador: summary exercises value",
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "treinadorResumoAcertou": "Got it right",
+  "@treinadorResumoAcertou": {
+    "description": "T87 Treinador: Summary: key position state (accessibility)"
+  },
+  "treinadorResumoErrou": "Got it wrong",
+  "@treinadorResumoErrou": {
+    "description": "T87 Treinador: Summary: key position state (accessibility)"
+  },
+  "treinadorResumoSemResultado": "No result on this device",
+  "@treinadorResumoSemResultado": {
+    "description": "T87 Treinador: Summary: key position state (accessibility)"
+  },
+  "treinadorAnaliseTitulo": "Game analysis",
+  "@treinadorAnaliseTitulo": {
+    "description": "T87 Treinador: analysis title"
+  },
+  "sjTitulo": "Your game",
+  "@sjTitulo": {
+    "description": "Aba Seu jogo do Treinador de partidas (T87). (T87)"
+  },
+  "sjPlataformaLichess": "Lichess",
+  "@sjPlataformaLichess": {
+    "description": "Nome da plataforma. (T87)"
+  },
+  "sjPlataformaChesscom": "Chess.com",
+  "@sjPlataformaChesscom": {
+    "description": "Nome da plataforma. (T87)"
+  },
+  "sjRitmoTodos": "All",
+  "@sjRitmoTodos": {
+    "description": "Filtro de ritmo: todos. (T87)"
+  },
+  "sjRitmoBullet": "Bullet",
+  "@sjRitmoBullet": {
+    "description": "Ritmo bullet. (T87)"
+  },
+  "sjRitmoBlitz": "Blitz",
+  "@sjRitmoBlitz": {
+    "description": "Ritmo blitz. (T87)"
+  },
+  "sjRitmoRapida": "Rapid",
+  "@sjRitmoRapida": {
+    "description": "Ritmo rápido. (T87)"
+  },
+  "sjCorBrancas": "White",
+  "@sjCorBrancas": {
+    "description": "Cor das peças. (T87)"
+  },
+  "sjCorPretas": "Black",
+  "@sjCorPretas": {
+    "description": "Cor das peças. (T87)"
+  },
+  "sjFaseAbertura": "Opening",
+  "@sjFaseAbertura": {
+    "description": "Fase da partida. (T87)"
+  },
+  "sjFaseMeio": "Middlegame",
+  "@sjFaseMeio": {
+    "description": "Fase da partida. (T87)"
+  },
+  "sjFaseFinal": "Endgame",
+  "@sjFaseFinal": {
+    "description": "Fase da partida. (T87)"
+  },
+  "sjNivelPrimeira": "First read",
+  "@sjNivelPrimeira": {
+    "description": "Confiança da leitura do estilo (até 19 partidas). (T87)"
+  },
+  "sjNivelFormacao": "Taking shape",
+  "@sjNivelFormacao": {
+    "description": "Confiança da leitura do estilo (20 a 49 partidas). (T87)"
+  },
+  "sjNivelFirme": "Solid read",
+  "@sjNivelFirme": {
+    "description": "Confiança da leitura do estilo (50 partidas ou mais). (T87)"
+  },
+  "sjEstiloResumo": "Your strength: {forte}. Something to improve: {acertar}.",
+  "@sjEstiloResumo": {
+    "description": "Resumo do estilo com o primeiro ponto forte e o primeiro a melhorar. (T87)",
+    "placeholders": {
+      "forte": {
+        "type": "String"
+      },
+      "acertar": {
+        "type": "String"
+      }
+    }
+  },
+  "sjEstiloSoForte": "Your strength: {forte}.",
+  "@sjEstiloSoForte": {
+    "description": "Resumo do estilo só com ponto forte. (T87)",
+    "placeholders": {
+      "forte": {
+        "type": "String"
+      }
+    }
+  },
+  "sjEstiloSoAcertar": "Something to improve: {acertar}.",
+  "@sjEstiloSoAcertar": {
+    "description": "Resumo do estilo só com ponto a melhorar. (T87)",
+    "placeholders": {
+      "acertar": {
+        "type": "String"
+      }
+    }
+  },
+  "sjEstiloSemLeitura": "It is still too early to talk about style.",
+  "@sjEstiloSemLeitura": {
+    "description": "Resumo do estilo sem pontos. (T87)"
+  },
+  "sjEstiloPoucas": "It is still too early to talk about style. {resumo}",
+  "@sjEstiloPoucas": {
+    "description": "Resumo do estilo com poucas partidas (< 10): a ressalva antes do resumo (canvas DSeuJogoPoucas). (T87)",
+    "placeholders": {
+      "resumo": {
+        "type": "String"
+      }
+    }
+  },
+  "sjEstiloTitulo": "Your style",
+  "@sjEstiloTitulo": {
+    "description": "Título do card e da tela de estilo. (T87)"
+  },
+  "sjEstiloNivel": "{nivel} · {partidas, plural, =0{{partidas} games} =1{1 game} other{{partidas} games}}",
+  "@sjEstiloNivel": {
+    "description": "Linha do card Seu estilo: confiança e partidas. (T87)",
+    "placeholders": {
+      "nivel": {
+        "type": "String"
+      },
+      "partidas": {
+        "type": "int"
+      }
+    }
+  },
+  "sjEstiloComPartidas": "{partidas, plural, =0{With {partidas} games} =1{With 1 game} other{With {partidas} games}}: {nivel, select, primeira{first read} formacao{taking shape} other{solid read}}",
+  "@sjEstiloComPartidas": {
+    "description": "Título da confiança na tela de estilo; nivel = primeira, formacao ou firme. (T87)",
+    "placeholders": {
+      "partidas": {
+        "type": "int"
+      },
+      "nivel": {
+        "type": "String"
+      }
+    }
+  },
+  "sjEstiloFalta": "{falta, plural, =0{With {falta} more games, the read gets sharper.} =1{With 1 more game, the read gets sharper.} other{With {falta} more games, the read gets sharper.}}",
+  "@sjEstiloFalta": {
+    "description": "Quantas partidas faltam para o próximo degrau. (T87)",
+    "placeholders": {
+      "falta": {
+        "type": "int"
+      }
+    }
+  },
+  "sjEstiloRefeita": "The read is updated with every analyzed game.",
+  "@sjEstiloRefeita": {
+    "description": "Nota da leitura firme. (T87)"
+  },
+  "sjEstiloFortes": "Strengths",
+  "@sjEstiloFortes": {
+    "description": "Seção do estilo. (T87)"
+  },
+  "sjEstiloAcertar": "Things to improve",
+  "@sjEstiloAcertar": {
+    "description": "Seção do estilo. (T87)"
+  },
+  "sjEstiloEmPartidas": "{n, plural, =0{In {n} games} =1{In 1 game} other{In {n} games}}",
+  "@sjEstiloEmPartidas": {
+    "description": "Em quantas partidas o ponto apareceu. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjVerPosicoes": "See the positions",
+  "@sjVerPosicoes": {
+    "description": "Abre as posições de um tema. (T87)"
+  },
+  "sjFocoTitulo": "Where to focus now",
+  "@sjFocoTitulo": {
+    "description": "Card do foco. (T87)"
+  },
+  "sjFocoAbertura": "Your opening",
+  "@sjFocoAbertura": {
+    "description": "Título do foco na abertura. (T87)"
+  },
+  "sjFocoAberturaTexto": "In {vezes} of {partidas} games of {abertura}, you left theory with {jogada} and the position got worse. See what is played most there.",
+  "@sjFocoAberturaTexto": {
+    "description": "Foco na abertura: vezes que saiu da teoria, partidas, nome e jogada. (T87)",
+    "placeholders": {
+      "abertura": {
+        "type": "String"
+      },
+      "vezes": {
+        "type": "int"
+      },
+      "partidas": {
+        "type": "int"
+      },
+      "jogada": {
+        "type": "String"
+      }
+    }
+  },
+  "sjFocoTemaTexto": "{n, plural, =0{You went wrong on this theme in {n} positions of your recent games.} =1{You went wrong on this theme in 1 position of your recent games.} other{You went wrong on this theme in {n} positions of your recent games.}}",
+  "@sjFocoTemaTexto": {
+    "description": "Foco num tema. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjFocoVerPosicao": "See the position",
+  "@sjFocoVerPosicao": {
+    "description": "Botão do foco na abertura. (T87)"
+  },
+  "sjFocoEstudar": "Study it in Pilares",
+  "@sjFocoEstudar": {
+    "description": "Link do foco para quem não tem o curso. (T87)"
+  },
+  "sjFocoFazerParte": "Study part {n} in Pilares",
+  "@sjFocoFazerParte": {
+    "description": "Link do foco para quem tem o curso. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjBase": "{partidas, plural, =0{Last {partidas} games on {plataforma}} =1{Last game on {plataforma}} other{Last {partidas} games on {plataforma}}}",
+  "@sjBase": {
+    "description": "Base dos números. (T87)",
+    "placeholders": {
+      "partidas": {
+        "type": "int"
+      },
+      "plataforma": {
+        "type": "String"
+      }
+    }
+  },
+  "sjBasePoucas": "{partidas, plural, =0{{partidas} games on {plataforma}} =1{1 game on {plataforma}} other{{partidas} games on {plataforma}}}",
+  "@sjBasePoucas": {
+    "description": "Base dos números com poucas partidas. (T87)",
+    "placeholders": {
+      "partidas": {
+        "type": "int"
+      },
+      "plataforma": {
+        "type": "String"
+      }
+    }
+  },
+  "sjVazioRitmo": "No {ritmo} games among the analyzed ones yet.",
+  "@sjVazioRitmo": {
+    "description": "Filtro de ritmo sem partidas. (T87)",
+    "placeholders": {
+      "ritmo": {
+        "type": "String"
+      }
+    }
+  },
+  "sjVazioTitulo": "No games analyzed yet",
+  "@sjVazioTitulo": {
+    "description": "Seu jogo vazio. (T87)"
+  },
+  "sjVazioTexto": "Play a game: it shows up here after the analysis.",
+  "@sjVazioTexto": {
+    "description": "Seu jogo vazio. (T87)"
+  },
+  "sjPoucasAviso": "Details by phase, theme, time control, color and opening show up from 10 games.",
+  "@sjPoucasAviso": {
+    "description": "Aviso com poucas partidas. (T87)"
+  },
+  "sjPoucasPrecisaoTitulo": "Average accuracy",
+  "@sjPoucasPrecisaoTitulo": {
+    "description": "Card com poucas partidas. (T87)"
+  },
+  "sjPoucasPrecisaoTexto": "{partidas, plural, =0{No games played since you connected Lichess.} =1{In the game played since you connected Lichess.} other{In the {partidas} games played since you connected Lichess.}}",
+  "@sjPoucasPrecisaoTexto": {
+    "description": "Card com poucas partidas. (T87)",
+    "placeholders": {
+      "partidas": {
+        "type": "int"
+      }
+    }
+  },
+  "sjNumPrecisao": "Accuracy",
+  "@sjNumPrecisao": {
+    "description": "Número do topo. (T87)"
+  },
+  "sjNumAproveitamento": "Score",
+  "@sjNumAproveitamento": {
+    "description": "Número do topo. (T87)"
+  },
+  "sjNumVitorias": "{n, plural, =0{{n} wins} =1{1 win} other{{n} wins}}",
+  "@sjNumVitorias": {
+    "description": "Abaixo do aproveitamento. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjNumErrosNa": "{fase, select, abertura{Mistakes in the opening} meio{Mistakes in the middlegame} other{Mistakes in the endgame}}",
+  "@sjNumErrosNa": {
+    "description": "Número do topo: a fase com mais erros. (T87)",
+    "placeholders": {
+      "fase": {
+        "type": "String"
+      }
+    }
+  },
+  "sjNumSemErros": "No mistakes",
+  "@sjNumSemErros": {
+    "description": "Número do topo sem erros. (T87)"
+  },
+  "sjNumMaisAlto": "the highest",
+  "@sjNumMaisAlto": {
+    "description": "Abaixo dos erros da fase. (T87)"
+  },
+  "sjNumVariacao": "{pontos} in 30 days",
+  "@sjNumVariacao": {
+    "description": "Variação da precisão. (T87)",
+    "placeholders": {
+      "pontos": {
+        "type": "int"
+      }
+    }
+  },
+  "sjSemValor": "—",
+  "@sjSemValor": {
+    "description": "Número sem valor. (T87)"
+  },
+  "sjPorcento": "{v}%",
+  "@sjPorcento": {
+    "description": "Porcentagem. (T87)",
+    "placeholders": {
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "sjFasesTitulo": "Mistakes by phase",
+  "@sjFasesTitulo": {
+    "description": "Seção. (T87)"
+  },
+  "sjPartidas": "{n, plural, =0{{n} games} =1{1 game} other{{n} games}}",
+  "@sjPartidas": {
+    "description": "Contagem de partidas. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjErros": "{n, plural, =0{{n} mistakes} =1{1 mistake} other{{n} mistakes}}",
+  "@sjErros": {
+    "description": "Contagem de erros. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjSemanasTitulo": "Accuracy by week",
+  "@sjSemanasTitulo": {
+    "description": "Seção. (T87)"
+  },
+  "sjSemanasUltimas": "Last {n} weeks",
+  "@sjSemanasUltimas": {
+    "description": "Quantas semanas. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjSemanaPrecisao": "{semanas, plural, =0{{semanas} weeks ago} =1{This week} other{{semanas} weeks ago}}: accuracy {v}%",
+  "@sjSemanaPrecisao": {
+    "description": "Leitor de tela da barra da semana. (T87)",
+    "placeholders": {
+      "semanas": {
+        "type": "int"
+      },
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "sjSemanaSemPartida": "{semanas, plural, =0{{semanas} weeks ago} =1{This week} other{{semanas} weeks ago}}: no games",
+  "@sjSemanaSemPartida": {
+    "description": "Leitor de tela da barra da semana sem partidas. (T87)",
+    "placeholders": {
+      "semanas": {
+        "type": "int"
+      }
+    }
+  },
+  "sjTemasTitulo": "Mistakes by theme",
+  "@sjTemasTitulo": {
+    "description": "Seção. (T87)"
+  },
+  "sjTemaNome": "{tema, select, mate{Mate} garfo{Fork} peca_solta{Loose piece} xeque_duplo{Double check} xeque_descoberto{Discovered check} promocao{Promotion} final_peoes{Pawn endgame} final_torres{Rook endgame} final_pecas_menores{Minor piece endgame} final_dama{Queen endgame} final{Endgame} other{{tema}}}",
+  "@sjTemaNome": {
+    "description": "Nome do tema; tema desconhecido volta igual. (T87)",
+    "placeholders": {
+      "tema": {
+        "type": "String"
+      }
+    }
+  },
+  "sjTemaDescricao": "{tema, select, mate{A mate or mate threat that went unanswered.} garfo{A fork the position had, or one you allowed.} peca_solta{An undefended piece your opponent took.} xeque_duplo{A double check the position had, or one you allowed.} xeque_descoberto{A discovered check the position had, or one you allowed.} promocao{A pawn close to promotion that changed the game.} final_peoes{An equal or winning ending that got worse.} final_torres{An equal or winning ending that got worse.} final_pecas_menores{An equal or winning ending that got worse.} final_dama{An equal or winning ending that got worse.} final{An equal or winning ending that got worse.} other{}}",
+  "@sjTemaDescricao": {
+    "description": "Descrição do tema; vazio esconde a linha. (T87)",
+    "placeholders": {
+      "tema": {
+        "type": "String"
+      }
+    }
+  },
+  "sjRitmosTitulo": "Score by time control",
+  "@sjRitmosTitulo": {
+    "description": "Seção. (T87)"
+  },
+  "sjRitmosSubtitulo": "Points scored per 100 possible",
+  "@sjRitmosSubtitulo": {
+    "description": "Seção. (T87)"
+  },
+  "sjCoresTitulo": "Score by color",
+  "@sjCoresTitulo": {
+    "description": "Seção. (T87)"
+  },
+  "sjAberturasTitulo": "Most played openings",
+  "@sjAberturasTitulo": {
+    "description": "Seção. (T87)"
+  },
+  "sjAberturaCorPartidas": "{cor} · {partidas, plural, =0{{partidas} games} =1{1 game} other{{partidas} games}}",
+  "@sjAberturaCorPartidas": {
+    "description": "Linha da abertura. (T87)",
+    "placeholders": {
+      "cor": {
+        "type": "String"
+      },
+      "partidas": {
+        "type": "int"
+      }
+    }
+  },
+  "sjAberturaPlacar": "{v, plural, =0{{v} wins} =1{1 win} other{{v} wins}} · {e, plural, =0{{e} draws} =1{1 draw} other{{e} draws}} · {d, plural, =0{{d} losses} =1{1 loss} other{{d} losses}}",
+  "@sjAberturaPlacar": {
+    "description": "Placar da abertura. (T87)",
+    "placeholders": {
+      "v": {
+        "type": "int"
+      },
+      "e": {
+        "type": "int"
+      },
+      "d": {
+        "type": "int"
+      }
+    }
+  },
+  "sjAberturaSaida": "Leaves theory on move {lance} in {vezes, plural, =0{{vezes} games} =1{1 game} other{{vezes} games}}",
+  "@sjAberturaSaida": {
+    "description": "Onde sai da teoria na abertura. (T87)",
+    "placeholders": {
+      "lance": {
+        "type": "int"
+      },
+      "vezes": {
+        "type": "int"
+      }
+    }
+  },
+  "sjModelosDe": "Model games: {nome}",
+  "@sjModelosDe": {
+    "description": "Link para as partidas-modelo. (T87)",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "sjHoje": "Today",
+  "@sjHoje": {
+    "description": "Data curta. (T87)"
+  },
+  "sjOntem": "Yesterday",
+  "@sjOntem": {
+    "description": "Data curta. (T87)"
+  },
+  "sjJogadaBrancas": "{lance}.{san}",
+  "@sjJogadaBrancas": {
+    "description": "Jogada das brancas. (T87)",
+    "placeholders": {
+      "lance": {
+        "type": "int"
+      },
+      "san": {
+        "type": "String"
+      }
+    }
+  },
+  "sjJogadaPretas": "{lance}...{san}",
+  "@sjJogadaPretas": {
+    "description": "Jogada das pretas. (T87)",
+    "placeholders": {
+      "lance": {
+        "type": "int"
+      },
+      "san": {
+        "type": "String"
+      }
+    }
+  },
+  "sjModelosTitulo": "Model games",
+  "@sjModelosTitulo": {
+    "description": "Título da tela. (T87)"
+  },
+  "sjModelosAviso": "Notify me of new model games",
+  "@sjModelosAviso": {
+    "description": "Interruptor do aviso. (T87)"
+  },
+  "sjModelosAvisoTexto": "One notification for each new model game of {abertura}.",
+  "@sjModelosAvisoTexto": {
+    "description": "Explica o aviso. (T87)",
+    "placeholders": {
+      "abertura": {
+        "type": "String"
+      }
+    }
+  },
+  "sjModelosSecao": "For your repertoire: {abertura}",
+  "@sjModelosSecao": {
+    "description": "Seção. (T87)",
+    "placeholders": {
+      "abertura": {
+        "type": "String"
+      }
+    }
+  },
+  "sjModelosSecaoTexto": "Picked for the position where you left theory.",
+  "@sjModelosSecaoTexto": {
+    "description": "Seção. (T87)"
+  },
+  "sjModelosVazio": "No model games for this opening yet.",
+  "@sjModelosVazio": {
+    "description": "Lista vazia. (T87)"
+  },
+  "sjModelosAberturaGenerica": "opening",
+  "@sjModelosAberturaGenerica": {
+    "description": "Quando não se sabe o nome da abertura. (T87)"
+  },
+  "sjModeloFonteTorneio": "TOURNAMENT GAME",
+  "@sjModeloFonteTorneio": {
+    "description": "Origem da partida-modelo. (T87)"
+  },
+  "sjModeloFonteHistorica": "HISTORIC GAME",
+  "@sjModeloFonteHistorica": {
+    "description": "Origem da partida-modelo. (T87)"
+  },
+  "sjModeloFonteEstudo": "LICHESS STUDY",
+  "@sjModeloFonteEstudo": {
+    "description": "Origem da partida-modelo. (T87)"
+  },
+  "sjModeloFonteArtigo": "ARTICLE",
+  "@sjModeloFonteArtigo": {
+    "description": "Origem da partida-modelo. (T87)"
+  },
+  "sjModeloAbrirLichess": "Open on Lichess",
+  "@sjModeloAbrirLichess": {
+    "description": "Botão. (T87)"
+  },
+  "sjModeloAbrirArtigo": "Open the article",
+  "@sjModeloAbrirArtigo": {
+    "description": "Botão. (T87)"
+  },
+  "sjTeoriaTitulo": "Out of theory",
+  "@sjTeoriaTitulo": {
+    "description": "Título da tela. (T87)"
+  },
+  "sjTeoriaSem": "We could not find where this game left theory.",
+  "@sjTeoriaSem": {
+    "description": "Partida sem teoria. (T87)"
+  },
+  "sjTeoriaSaiu": "You left theory with {jogada}. See what is played most here.",
+  "@sjTeoriaSaiu": {
+    "description": "Comentário do tabuleiro. (T87)",
+    "placeholders": {
+      "jogada": {
+        "type": "String"
+      }
+    }
+  },
+  "sjTeoriaSaiuSemLance": "You left theory here. See what is played most.",
+  "@sjTeoriaSaiuSemLance": {
+    "description": "Comentário sem a jogada. (T87)"
+  },
+  "sjTeoriaLinha": "The theory line: {linha}.",
+  "@sjTeoriaLinha": {
+    "description": "Comentário com a linha escolhida. (T87)",
+    "placeholders": {
+      "linha": {
+        "type": "String"
+      }
+    }
+  },
+  "sjTeoriaNaTeoria": "In theory",
+  "@sjTeoriaNaTeoria": {
+    "description": "Seção. (T87)"
+  },
+  "sjTeoriaFonte": "Lichess games",
+  "@sjTeoriaFonte": {
+    "description": "Fonte da teoria. (T87)"
+  },
+  "sjTeoriaVoceJogou": "You played {jogada}",
+  "@sjTeoriaVoceJogou": {
+    "description": "Jogada fora da teoria. (T87)",
+    "placeholders": {
+      "jogada": {
+        "type": "String"
+      }
+    }
+  },
+  "sjTemaSem": "No positions of this theme in the analyzed games.",
+  "@sjTemaSem": {
+    "description": "Tela de tema vazia. (T87)"
+  },
+  "sjTemaContagem": "{n, plural, =0{{n} positions} =1{1 position} other{{n} positions}} in the last {partidas, plural, =0{{partidas} games} =1{game} other{{partidas} games}}",
+  "@sjTemaContagem": {
+    "description": "Quantas posições do tema. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "partidas": {
+        "type": "int"
+      }
+    }
+  },
+  "sjTemaDaRecente": "Most recent first",
+  "@sjTemaDaRecente": {
+    "description": "Ordem da lista. (T87)"
+  },
+  "sjTemaLance": "Move {lance} · against {adversario}",
+  "@sjTemaLance": {
+    "description": "Linha da posição. (T87)",
+    "placeholders": {
+      "lance": {
+        "type": "int"
+      },
+      "adversario": {
+        "type": "String"
+      }
+    }
+  },
+  "sjTemaAbrirPartida": "Open the game",
+  "@sjTemaAbrirPartida": {
+    "description": "Botão da folha. (T87)"
+  },
+  "sjSlotNome": "{slot, select, london{London System} caroKann{Caro-Kann} slav{Slav Defense} e4White{1.e4} dragon{Accelerated Dragon} kingsIndian{King's Indian} other{Opening}}",
+  "@sjSlotNome": {
+    "description": "Abertura do Pilares. (T87)",
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "sjSlotCor": "{slot, select, london{White} e4White{White} other{Black}}",
+  "@sjSlotCor": {
+    "description": "Cor da abertura do Pilares. (T87)",
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "sjPilaresLinha": "{curso} · {perfil} repertoire · {cor}",
+  "@sjPilaresLinha": {
+    "description": "Linha do alto. (T87)",
+    "placeholders": {
+      "curso": {
+        "type": "String"
+      },
+      "perfil": {
+        "type": "String"
+      },
+      "cor": {
+        "type": "String"
+      }
+    }
+  },
+  "sjPilaresParte": "Part {n}",
+  "@sjPilaresParte": {
+    "description": "Parte da abertura. (T87)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjPilaresSemAbertura": "This opening is not in Pilares.",
+  "@sjPilaresSemAbertura": {
+    "description": "Abertura fora do curso. (T87)"
+  },
+  "sjPilaresOfertaTitulo": "The {nome} is part of Pilares do Xadrez",
+  "@sjPilaresOfertaTitulo": {
+    "description": "Oferta. (T87)",
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "sjPilaresOfertaTexto": "The Solid repertoire covers London System, Caro-Kann and Slav Defense; the Aggressive one, 1.e4, Accelerated Dragon and King's Indian.",
+  "@sjPilaresOfertaTexto": {
+    "description": "Oferta. (T87)"
+  },
+  "sjPilaresOfertaParte": "Part {numero} covers move {lance}, where you leave theory.",
+  "@sjPilaresOfertaParte": {
+    "description": "Oferta: a parte do ponto fraco. (T87)",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "lance": {
+        "type": "String"
+      }
+    }
+  },
+  "sjPilaresConhecer": "See the plan",
+  "@sjPilaresConhecer": {
+    "description": "Botão da oferta. (T87)"
+  },
+  "sjMetasDestaqueAviso": "This lesson is in today's goals because it covers the opening your games most need to study.",
+  "@sjMetasDestaqueAviso": {
+    "description": "Aviso no alto das Metas de hoje. (T87)"
+  },
+  "sjMetasDestaqueSecao": "OPENING",
+  "@sjMetasDestaqueSecao": {
+    "description": "Seção das Metas. (T87)"
+  },
+  "sjMetasDestaqueTitulo": "{abertura} · Part {n}",
+  "@sjMetasDestaqueTitulo": {
+    "description": "Título da lição do Treinador nas Metas: abertura e número da parte (canvas DMetasEslava). (T87)",
+    "placeholders": {
+      "abertura": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sjVerMeuEstilo": "See my style",
+  "@sjVerMeuEstilo": {
+    "description": "Botão-link do cartão Seu estilo na aba. (T87)"
+  },
+  "sjTeoriaVoceJogouCurto": "You played",
+  "@sjTeoriaVoceJogouCurto": {
+    "description": "Marca curta na linha do lance que ele jogou entre os candidatos. (T87)"
+  },
+  "glossaryTitle": "Glossary",
+  "@glossaryTitle": {
+    "description": "Title of the shared Glossary screen."
+  },
+  "glossarySearchLabel": "Search term",
+  "@glossarySearchLabel": {
+    "description": "Floating label of the Glossary search field."
+  },
+  "glossarySearchHint": "E.g. bridge, zugzwang",
+  "@glossarySearchHint": {
+    "description": "Hint inside the Glossary search field."
+  },
+  "glossaryCount": "{count, plural, =1{1 term} other{{count} terms}}",
+  "@glossaryCount": {
+    "description": "How many terms the Glossary list shows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "glossaryReadOnWikipedia": "Read on Wikipedia",
+  "@glossaryReadOnWikipedia": {
+    "description": "Row in a term sheet that opens its Wikipedia page."
+  },
+  "glossaryOfflineTitle": "No internet",
+  "@glossaryOfflineTitle": {
+    "description": "Title shown in a term sheet when there is no internet."
+  },
+  "glossaryOfflineBody": "The definition stays here. Wikipedia opens when you're back online.",
+  "@glossaryOfflineBody": {
+    "description": "Body shown in a term sheet when there is no internet."
+  },
+  "glossaryEmpty": "No term matches \"{query}\".",
+  "@glossaryEmpty": {
+    "description": "Empty state when the Glossary search finds nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonVideoPlay": "Play",
+  "@lessonVideoPlay": {
+    "description": "Button that plays the lesson video."
+  },
+  "lessonVideoPause": "Pause",
+  "@lessonVideoPause": {
+    "description": "Button that pauses the lesson video."
+  },
+  "lessonVideoBack10": "Back 10 seconds",
+  "@lessonVideoBack10": {
+    "description": "Button that rewinds the lesson video by 10 seconds."
+  },
+  "lessonVideoForward10": "Forward 10 seconds",
+  "@lessonVideoForward10": {
+    "description": "Button that moves the lesson video forward by 10 seconds."
+  },
+  "lessonVideoRate": "Speed",
+  "@lessonVideoRate": {
+    "description": "Button that changes the speed of the lesson video."
+  },
+  "lessonVideoRateValue": "{rate}×",
+  "@lessonVideoRateValue": {
+    "description": "Current speed of the lesson video, like 1.25×.",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonVideoCaptionsShow": "Show captions",
+  "@lessonVideoCaptionsShow": {
+    "description": "Button that shows the captions of the lesson video."
+  },
+  "lessonVideoCaptionsHide": "Hide captions",
+  "@lessonVideoCaptionsHide": {
+    "description": "Button that hides the captions of the lesson video."
+  },
+  "lessonVideoProgress": "Video progress",
+  "@lessonVideoProgress": {
+    "description": "Accessibility label of the lesson video progress bar."
+  },
+  "lessonVideoTime": "{position} / {total}",
+  "@lessonVideoTime": {
+    "description": "Elapsed and total time of the lesson video, like 0:12 / 4:53.",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lessonVideoYourMove": "Your turn: play the move on the board.",
+  "@lessonVideoYourMove": {
+    "description": "Shown when the lesson video stops and waits for the student's move."
+  },
+  "lessonVideoReveal": "Show the answer",
+  "@lessonVideoReveal": {
+    "description": "Button that shows the answer when the lesson video waits for the student's move."
+  },
+  "lessonVideoTimeSemantics": "{position} of {total}",
+  "@lessonVideoTimeSemantics": {
+    "description": "Screen reader value of the lesson video progress bar, like 0:14 of 1:02.",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "glossaryOpen": "Open the glossary",
+  "@glossaryOpen": {
+    "description": "Tooltip of the book button that opens the glossary."
+  },
+  "lessonVideoStoppedHere": "You stopped here.",
+  "@lessonVideoStoppedHere": {
+    "description": "One-line notice when the lesson video reopens where the student stopped."
+  },
+  "lessonVideoRestart": "Start over",
+  "@lessonVideoRestart": {
+    "description": "Action of the resume notice: plays the lesson video from 0:00."
+  },
+  "lessonVideoNoAudio": "No audio.",
+  "@lessonVideoNoAudio": {
+    "description": "Notice when the voice of the chapter is not on the device: the lesson video plays at reading pace."
+  },
+  "lessonVideoDownloadVoice": "Download the voice",
+  "@lessonVideoDownloadVoice": {
+    "description": "Action of the no-audio notice: downloads the voice of the chapter."
+  },
+  "lessonVideoVoiceFailed": "Couldn't download the voice.",
+  "@lessonVideoVoiceFailed": {
+    "description": "Notice when downloading the voice of the chapter failed; the action is lessonRetry."
+  },
+  "lessonVideoCaptionsOff": "Captions off",
+  "@lessonVideoCaptionsOff": {
+    "description": "Shown in place of the caption balloon when captions are off."
   }
 }

@@ -1,3 +1,4 @@
+import 'package:lucena/data/repositories/coach/coach_repository.dart';
 import 'package:lucena/data/repositories/account/account_invite_repository.dart';
 import 'package:lucena/data/repositories/training/training_endgame_content.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
@@ -143,6 +144,7 @@ import 'package:lucena/data/repositories/featured/featured_alerts_repository.dar
 import 'package:lucena/data/repositories/featured/featured_progress_repository.dart';
 import 'package:lucena/data/repositories/featured/featured_repository_asset.dart';
 import 'package:lucena/data/repositories/wiki/wiki_links_repository_asset.dart';
+import 'package:lucena/data/repositories/glossary/glossary_repository_asset.dart';
 
 import 'fakes/fake_evaluation_repository.dart';
 import 'fakes/fake_haptics_repository.dart';
@@ -337,6 +339,7 @@ Future<Dependencies> e2eDependencies({
   bool signedIn = false,
   bool accountInvite = false,
   CourseGrantsRepository? courseGrants,
+  CoachRepository? coach,
 }) async {
   if (realCourseTraining && trainingScenario != null) {
     throw ArgumentError('Real course training cannot use a seeded scenario');
@@ -515,6 +518,8 @@ Future<Dependencies> e2eDependencies({
     pushRepository: push ?? e2ePush,
     // O acesso aos cursos que o cenário do presente controla (H-R5-63).
     courseGrantsRepository: courseGrants ?? const NoCourseGrantsRepository(),
+    // O Treinador de partidas (T87): o cenário passa o fake.
+    coachRepository: coach ?? const NoCoachRepository(),
     remindersRepository: LocalRemindersRepository(
       notifications ?? e2eNotifications,
       progress: LocalEndgameProgressRepository(PreferencesService()),
@@ -634,6 +639,7 @@ Future<Dependencies> e2eDependencies({
     surveyRepository: LocalSurveyRepository(PreferencesService(), clock),
     blindLogRepository: LocalBlindLogRepository(PreferencesService()),
     wikiLinksRepository: AssetWikiLinksRepository(content),
+    glossaryRepository: AssetGlossaryRepository(const AssetService()),
     featuredRepository: AssetFeaturedRepository(const AssetService()),
     coursePreviewRepository: AssetCoursePreviewRepository(content),
     featuredProgressRepository: ActiveFeaturedProgressRepository(
