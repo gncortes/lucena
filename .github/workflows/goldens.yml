@@ -1,0 +1,33 @@
+name: Goldens
+
+# Os goldens são gerados no Linux (a fonte do macOS difere). Para regerar a partir do Mac:
+#   git push origin HEAD:goldens/<nome>
+# O job roda `flutter test --update-goldens` nos testes de imagem e devolve só os PNG que mudaram
+# no artefato "goldens". Copie-os para a branch da tarefa e apague a branch goldens/<nome>.
+on:
+  push:
+    branches: ['goldens/**']
+
+jobs:
+  goldens:
+    name: Regerar goldens
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Regerar
+        run: flutter test --exclude-tags private-content --update-goldens || true
+
+      - name: Lista do que mudou
+        run: |
+          git status --porcelain -- '*.png' | awk '{print $2}' | grep -v '/failures/' > mudou.txt || true
+          cat mudou.txt
+          tar -cf goldens.tar -T mudou.txt mudou.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldens
+          path: goldens.tar
