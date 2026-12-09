@@ -111,9 +111,11 @@ class _Rig {
     String? origin,
     bool endgame = true,
     bool fresh = true,
+    bool partDone = false,
   }) async {
     final source = FakeLessonSource(refs: refs, endgame: endgame)
-      ..fresh = fresh;
+      ..fresh = fresh
+      ..partDone = partDone;
     if (checkpoint != null) source.checkpoints.add(checkpoint);
     final kpk = oracle ?? FakeKpkOracle();
     final now = FakeNow(DateTime(2026, 10, 14, 9));
@@ -2038,6 +2040,156 @@ void main() {
       await d.cubit.onAction(ScriptAction.proximaParte);
       await d.cubit.leave();
       expect(done.eventsNamed('aula_saida'), isEmpty);
+    });
+
+    group('etapas (analytics-cursos)', () {
+      test('abre a teoria: aula_etapa_inicio 1 de 3, sem retomada', () async {
+        final analytics = FakeAnalyticsRepository();
+        await _Rig.open(analytics: analytics);
+        final start = analytics.eventsNamed('aula_etapa_inicio').single.params;
+        expect(start['etapa'], 'teoria');
+        expect(start['etapa_n'], 1);
+        expect(start['etapas_total'], 3);
+        expect(start['retomada'], 'nao');
+        expect(start['revisao'], 'nao');
+        expect(start['capitulo_id'], _partId);
+      });
+
+      test(
+        'Próxima etapa fecha a teoria com o tempo e abre a demonstração',
+        () async {
+          final analytics = FakeAnalyticsRepository();
+          final r = await _Rig.open(analytics: analytics);
+          r.now.advance(const Duration(seconds: 30));
+          await r.cubit.onAction(ScriptAction.proximaEtapa);
+          final end = analytics.eventsNamed('aula_etapa_fim').single.params;
+          expect(end['etapa'], 'teoria');
+          expect(end['etapa_n'], 1);
+          expect(end['tempo_s'], 30);
+          final starts = analytics.eventsNamed('aula_etapa_inicio');
+          expect(starts.map((e) => e.params['etapa']), [
+            'teoria',
+            'demonstracao',
+          ]);
+          expect(
+            analytics.names.indexOf('aula_etapa_fim'),
+            lessThan(analytics.names.lastIndexOf('aula_etapa_inicio')),
+          );
+        },
+      );
+
+      test('⏸/▶ da voz saem como pausa e retoma, com o instante', () async {
+        final analytics = FakeAnalyticsRepository();
+        final r = await _Rig.open(analytics: analytics);
+        r.now.advance(const Duration(seconds: 5));
+        r.cubit.demoToggle();
+        r.cubit.demoToggle();
+        final voz = analytics.eventsNamed('aula_voz_acao');
+        expect(voz.map((e) => e.params['acao']), ['pausa', 'retoma']);
+        expect(voz.first.params['etapa'], 'teoria');
+        expect(voz.first.params['instante_s'], 5);
+        expect(voz.first.params['capitulo_id'], _partId);
+      });
+
+      test('↻ e ⏮ na demonstração saem como repetir e voltar_lance', () async {
+        final analytics = FakeAnalyticsRepository();
+        final r = await _Rig.open(stage: 1, analytics: analytics);
+        await r.elapse();
+        await r.elapse();
+        r.cubit.demoStepBack();
+        await r.cubit.demoRepeat();
+        final voz = analytics.eventsNamed('aula_voz_acao');
+        expect(voz.map((e) => e.params['acao']), ['voltar_lance', 'repetir']);
+        expect(voz.every((e) => e.params['etapa'] == 'demonstracao'), isTrue);
+      });
+
+      test('o tempo em segundo plano não conta no tempo da etapa', () async {
+        final analytics = FakeAnalyticsRepository();
+        final r = await _Rig.open(analytics: analytics);
+        r.now.advance(const Duration(seconds: 20));
+        r.cubit.pauseForBackground();
+        r.now.advance(const Duration(seconds: 60));
+        r.cubit.resumeFromBackground();
+        await r.cubit.onAction(ScriptAction.proximaEtapa);
+        final end = analytics.eventsNamed('aula_etapa_fim').single.params;
+        expect(end['tempo_s'], 20);
+      });
+
+      test('ponto salvo na demonstração: abre nela como retomada', () async {
+        final analytics = FakeAnalyticsRepository();
+        await _Rig.open(
+          analytics: analytics,
+          fresh: false,
+          checkpoint: const LessonCheckpoint(
+            lessonId: _lessonId,
+            part: _partId,
+            step: 1,
+          ),
+        );
+        final start = analytics.eventsNamed('aula_etapa_inicio').single.params;
+        expect(start['etapa'], 'demonstracao');
+        expect(start['etapa_n'], 2);
+        expect(start['retomada'], 'sim');
+      });
+
+      test('parte já concluída: a etapa sai como revisão', () async {
+        final analytics = FakeAnalyticsRepository();
+        await _Rig.open(analytics: analytics, partDone: true);
+        expect(
+          analytics.eventsNamed('aula_etapa_inicio').single.params['revisao'],
+          'sim',
+        );
+      });
+
+      test('voltar à teoria não conclui a etapa; só reabre a teoria', () async {
+        final analytics = FakeAnalyticsRepository();
+        final r = await _Rig.open(analytics: analytics);
+        await r.cubit.onAction(ScriptAction.proximaEtapa);
+        await r.cubit.onAction(ScriptAction.reverIdeia);
+        expect(analytics.eventsNamed('aula_etapa_fim'), hasLength(1));
+        expect(
+          analytics
+              .eventsNamed('aula_etapa_inicio')
+              .map((e) => e.params['etapa']),
+          ['teoria', 'demonstracao', 'teoria'],
+        );
+      });
+
+      test(
+        'sair no meio: aula_saida diz a etapa, sem aula_etapa_fim',
+        () async {
+          final analytics = FakeAnalyticsRepository();
+          final r = await _Rig.open(analytics: analytics);
+          await r.cubit.onAction(ScriptAction.proximaEtapa);
+          await r.cubit.leave();
+          expect(
+            analytics.eventsNamed('aula_saida').single.params['etapa'],
+            'demonstracao',
+          );
+          expect(analytics.eventsNamed('aula_etapa_fim'), hasLength(1));
+        },
+      );
+
+      test('fim da prática: aula_etapa_fim com os exercícios, antes do '
+          'aula_capitulo_fim', () async {
+        final analytics = FakeAnalyticsRepository();
+        final r = await _Rig.open(json: _practiceJson(), analytics: analytics);
+        r.now.advance(const Duration(seconds: 12));
+        await r.cubit.onMove('g7g8');
+        await r.next();
+        await r.cubit.onMove('g7g8');
+        await r.cubit.onAction(ScriptAction.proximaParte);
+        final end = analytics.eventsNamed('aula_etapa_fim').single.params;
+        expect(end['etapa'], 'pratica');
+        expect(end['exercicios'], 2);
+        expect(end['erros'], 0);
+        expect(end['dicas'], 0);
+        expect(end['tempo_s'], 12);
+        expect(
+          analytics.names.indexOf('aula_etapa_fim'),
+          lessThan(analytics.names.indexOf('aula_capitulo_fim')),
+        );
+      });
     });
 
     test('aula_indisponivel sai com origem aula', () async {

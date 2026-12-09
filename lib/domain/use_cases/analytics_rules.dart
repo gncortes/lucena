@@ -172,6 +172,14 @@ abstract final class AnalyticsRules {
     required bool team,
   }) => mode != AnalyticsMode.off && optIn && !team;
 
+  /// Os eventos do andamento nos cursos (aula, exercício, treino e voz):
+  /// só saem com o aceite do curso ([CourseConsent]), além da chave geral.
+  static bool isCourseEvent(String name) =>
+      name.startsWith('aula_') ||
+      name.startsWith('treino_') ||
+      name == 'exercicio_resultado' ||
+      name == 'voz_pacote_download';
+
   static final _fen = RegExp(r'([1-8pnbrqkPNBRQK]{1,8}/){3,}');
   static final _email = RegExp(r'[^\s@]+@[^\s@]+\.[^\s@]+');
   static final _token = RegExp(r'^[A-Za-z0-9._\-]{32,}$');

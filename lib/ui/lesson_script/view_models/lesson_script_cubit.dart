@@ -239,6 +239,24 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   DateTime? _exerciseStart;
   int _exerciseAttempts = 0;
 
+  // ---- Analytics das etapas (analytics-cursos) ----------------------------
+  /// A etapa aberta e ainda sem `aula_etapa_fim`; nula fora de etapa.
+  int? _stageOpen;
+  DateTime? _stageStart;
+
+  /// Tempo em segundo plano dentro da etapa aberta (sai do `tempo_s`).
+  Duration _stageAway = Duration.zero;
+  DateTime? _awaySince;
+  int _stageErrorsAt = 0;
+  int _stageHintsAt = 0;
+  int _stageExercisesAt = 0;
+
+  /// A próxima etapa abre no ponto salvo (só a primeira da abertura).
+  bool _stageResumes = false;
+
+  /// A parte já estava concluída ao abrir: a pessoa está revendo.
+  bool _partWasDone = false;
+
   String get _lessonKind =>
       analyticsLessonType ?? (_source.endgame ? 'finais' : 'escola');
 
@@ -246,6 +264,76 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
       _chapterStart == null ? Duration.zero : _now().difference(_chapterStart!);
 
   void _log(AnalyticsEvent event) => unawaited(_analytics.log(event));
+
+  String _etapa(int index) =>
+      AnalyticsEvents.etapaDoRoteiro(_script.stages[index].id);
+
+  /// `aula_etapa_inicio` ao entrar numa etapa diferente da aberta.
+  void _logStageStart(int index) {
+    if (_chapterStart == null || _chapterDone || _stageOpen == index) return;
+    _stageOpen = index;
+    _stageStart = _now();
+    _stageAway = Duration.zero;
+    _awaySince = null;
+    _stageErrorsAt = _chapterErrors;
+    _stageHintsAt = _chapterHints;
+    _stageExercisesAt = _chapterExercises;
+    final resumed = _stageResumes;
+    _stageResumes = false;
+    _log(
+      AnalyticsEvents.aulaEtapaInicio(
+        curso: _lessonKind,
+        aulaId: lessonId,
+        capituloId: partId,
+        etapa: _etapa(index),
+        etapaN: index + 1,
+        etapasTotal: _script.stages.length,
+        retomada: resumed,
+        revisao: _partWasDone,
+      ),
+    );
+  }
+
+  /// Tempo ativo da etapa aberta (sem o segundo plano).
+  Duration get _stageElapsed =>
+      _now().difference(_stageStart ?? _now()) - _stageAway;
+
+  /// `aula_voz_acao` nos controles da demonstração (toque da pessoa).
+  void _logVoz(String acao) {
+    final index = _stageOpen;
+    if (index == null) return;
+    _log(
+      AnalyticsEvents.aulaVozAcao(
+        curso: _lessonKind,
+        aulaId: lessonId,
+        capituloId: partId,
+        etapa: _etapa(index),
+        acao: acao,
+        instante: _stageElapsed,
+      ),
+    );
+  }
+
+  /// `aula_etapa_fim` quando a pessoa conclui a etapa aberta (segue para a
+  /// próxima ou fecha a parte). Voltar a uma etapa anterior não a conclui.
+  void _logStageEnd() {
+    final index = _stageOpen;
+    if (index == null || _chapterDone) return;
+    _stageOpen = null;
+    _log(
+      AnalyticsEvents.aulaEtapaFim(
+        curso: _lessonKind,
+        aulaId: lessonId,
+        capituloId: partId,
+        etapa: _etapa(index),
+        etapaN: index + 1,
+        tempo: _stageElapsed,
+        exercicios: _chapterExercises - _stageExercisesAt,
+        erros: _chapterErrors - _stageErrorsAt,
+        dicas: _chapterHints - _stageHintsAt,
+      ),
+    );
+  }
 
   /// Abre o capítulo: a aula (quando esta tela é a porta de entrada dela) e
   /// o capítulo.
@@ -258,6 +346,12 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
     _chapterStart = _now();
     final resumed =
         checkpoint?.lessonId == lessonId && checkpoint?.part == partId;
+    _stageResumes = resumed;
+    try {
+      _partWasDone = (await _source.completion(lessonId, part: partId)).part;
+    } on Object catch (error, stack) {
+      reportHandledError(error, stack);
+    }
     if (!_source.endgame || origin != null) {
       _log(
         AnalyticsEvents.aulaAberta(
@@ -721,6 +815,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   /// pode voltar a ela.
   Future<void> _enterStage(int index, {bool keep = false}) async {
     _stage = index;
+    _logStageStart(index);
     if (!keep) {
       _history.clear();
       _seenBy.clear();
@@ -1066,6 +1161,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   /// ⏸/▶: pausa onde está ou retoma de onde parou.
   void demoToggle() {
     if (state.demo?.ended != false) return;
+    _logVoz(_demoPlaying ? 'pausa' : 'retoma');
     if (_demoPlaying) {
       _demoPause();
     } else {
@@ -1086,6 +1182,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   void pauseForBackground() {
     if (_background) return;
     _background = true;
+    _awaySince = _now();
     _demoHold();
   }
 
@@ -1093,6 +1190,9 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   void resumeFromBackground() {
     if (!_background || _leaving) return;
     _background = false;
+    final away = _awaySince;
+    if (away != null) _stageAway += _now().difference(away);
+    _awaySince = null;
     if (isClosed || state.demo?.ended != false) return;
     if (_demoPlaying) _demoRun();
     _demoEmit();
@@ -1101,6 +1201,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   /// ↻: recomeça a demonstração do exemplo, andando.
   Future<void> demoRepeat() async {
     if (!_inDemo) return;
+    _logVoz('repetir');
     _history.removeWhere(
       (f) =>
           f.state.stageIndex == _stage && f.state.exampleIndex == _exampleIndex,
@@ -1127,6 +1228,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
     if (!_inDemo) return;
     final index = _stepBackIndex(state.fen);
     if (index < 0) return;
+    _logVoz('voltar_lance');
     _demoPause();
     final frame = _history[index];
     // O quadro que chegou à posição atual diz o lance que a desfaz.
@@ -1163,6 +1265,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
               ? '$_stage/${_example.id}'
               : null,
           tempo: _chapterTime,
+          etapa: _stageOpen == null ? null : _etapa(_stageOpen!),
         ),
       );
     }
@@ -1688,6 +1791,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
   Future<void> _nextStage() async {
     final next = _stage + 1;
     if (next < _script.stages.length) {
+      if (_stageOpen == _stage) _logStageEnd();
       await _enterStage(next, keep: true);
     } else {
       await finishPart();
@@ -1700,6 +1804,7 @@ class LessonScriptCubit extends Cubit<LessonScriptState> {
     final outcome = await _source.completePart(lessonId, partId);
     if (isClosed || _leaving) return;
     if (!_chapterDone && _chapterStart != null) {
+      _logStageEnd();
       _chapterDone = true;
       _log(
         AnalyticsEvents.aulaCapituloFim(

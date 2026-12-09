@@ -19,11 +19,14 @@ class FakeLessonSource implements LessonSource {
   /// As partes concluídas, como `lição/parte`.
   final completed = <String>[];
 
+  /// O que [completion] responde para a parte: já concluída (revisão).
+  bool partDone = false;
+
   @override
   Future<({bool lesson, bool part})> completion(
     String id, {
     String? part,
-  }) async => (lesson: false, part: false);
+  }) async => (lesson: false, part: partDone);
 
   @override
   final bool endgame;

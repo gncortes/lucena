@@ -3,7 +3,9 @@ import 'package:lucena/data/repositories/analytics/analytics_repository.dart';
 import 'package:lucena/data/services/firebase/analytics_service.dart';
 import 'package:lucena/data/services/preferences_service.dart';
 import 'package:lucena/domain/models/analytics_event.dart';
+import 'package:lucena/domain/models/course_consent.dart';
 import 'package:lucena/domain/use_cases/analytics_rules.dart';
+import 'package:lucena/domain/use_cases/now.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -61,10 +63,12 @@ void main() {
     AnalyticsMode mode = AnalyticsMode.normal,
   }) => ServiceAnalyticsRepository(service, preferences, mode: mode);
 
-  final event = AnalyticsEvents.aulaConcluida(
-    curso: 'finais',
-    aulaId: 'lucena',
-    tipoAula: 'final',
+  // Um evento fora dos cursos: sai só com a chave geral.
+  final event = AnalyticsEvents.dadosBaixados(resultado: 'ok');
+  final aula = AnalyticsEvents.aulaConcluida(
+    curso: 'pilares',
+    aulaId: 'p1',
+    tipoAula: 'pilar',
   );
 
   test('ligada por padrão: o evento sai e a coleta liga na abertura', () async {
@@ -74,7 +78,7 @@ void main() {
 
     expect(await analytics.enabled(), isTrue);
     expect(service.collection, [true]);
-    expect(service.names, ['aula_concluida']);
+    expect(service.names, ['dados_baixados']);
     expect(service.events.single.$2.containsKey('traffic_type'), isFalse);
   });
 
@@ -82,6 +86,7 @@ void main() {
       'volta (H-R5-65)', () async {
     final analytics = repository();
     await analytics.start();
+    await analytics.setCourseConsent(accepted: true, origem: 'curso');
     await analytics.setUserId('u1');
     await analytics.setUserId('u1');
     expect(service.userIds, ['u1']);
@@ -122,7 +127,7 @@ void main() {
     expect(service.names, [
       'privacidade_analytics',
       'privacidade_analytics',
-      'aula_concluida',
+      'dados_baixados',
     ]);
     expect(service.events[1].$2['ligado'], 'sim');
   });
@@ -142,7 +147,7 @@ void main() {
     await analytics.setTeamMode(false);
     await analytics.log(event);
     expect(service.collection.last, isTrue);
-    expect(service.names, ['aula_concluida']);
+    expect(service.names, ['dados_baixados']);
   });
 
   test('a QA sai com traffic_type=internal', () async {
@@ -229,4 +234,110 @@ void main() {
     await repository().setConsent(analytics: true, ads: false);
     expect(service.consent, (true, false));
   });
+
+  group('andamento nos cursos (LGPD, opt-in)', () {
+    test(
+      'sem resposta: o evento do curso e o id não saem; o resto sai',
+      () async {
+        final analytics = repository();
+        await analytics.start();
+        await analytics.setUserId('u1');
+        await analytics.log(aula);
+        await analytics.log(event);
+
+        expect(await analytics.courseConsent(), isNull);
+        expect(service.names, ['dados_baixados']);
+        expect(service.userIds, isEmpty);
+      },
+    );
+
+    test('aceitar grava versão e hora, manda o id e libera o curso', () async {
+      final analytics = ServiceAnalyticsRepository(
+        service,
+        preferences,
+        now: _FixedNow(DateTime.utc(2026, 12, 1, 9)),
+      );
+      await analytics.start();
+      await analytics.setUserId('u1');
+      await analytics.setCourseConsent(accepted: true, origem: 'curso');
+      await analytics.log(aula);
+
+      expect(service.userIds, ['u1']);
+      expect(service.names, ['privacidade_curso', 'aula_concluida']);
+      expect(service.events.first.$2, {'ligado': 'sim', 'origem': 'curso'});
+      // Persiste: a próxima abertura já lembra (com a prova).
+      final saved = await repository().courseConsent();
+      expect(saved?.accepted, isTrue);
+      expect(saved?.version, CourseConsent.currentVersion);
+      expect(saved?.at, DateTime.utc(2026, 12, 1, 9));
+      expect(saved?.origin, 'curso');
+    });
+
+    test('recusar depois de aceitar apaga o id e bloqueia o curso', () async {
+      final analytics = repository();
+      await analytics.start();
+      await analytics.setUserId('u1');
+      await analytics.setCourseConsent(accepted: true, origem: 'curso');
+      await analytics.setCourseConsent(
+        accepted: false,
+        origem: 'configuracoes',
+      );
+      await analytics.log(aula);
+      await analytics.setUserId('u2');
+
+      expect(service.userIds, ['u1', null]);
+      expect(service.names, ['privacidade_curso', 'privacidade_curso']);
+      expect(service.events.last.$2['ligado'], 'nao');
+      expect((await repository().courseConsent())?.accepted, isFalse);
+    });
+
+    test('chave geral desligada vence o aceite do curso', () async {
+      final analytics = repository();
+      await analytics.start();
+      await analytics.setCourseConsent(accepted: true, origem: 'curso');
+      await analytics.setEnabled(false);
+      service.events.clear();
+      await analytics.log(aula);
+      await analytics.setUserId('u1');
+
+      expect(service.events, isEmpty);
+      expect(service.userIds, isEmpty);
+    });
+
+    test('aceite de um texto antigo pergunta de novo e não libera', () async {
+      await preferences.setString(
+        ServiceAnalyticsRepository.courseConsentKey,
+        '{"aceito":true,"versao":0,"em":"2026-11-01T00:00:00.000Z"}',
+      );
+      final analytics = repository();
+      await analytics.start();
+      await analytics.setUserId('u1');
+      await analytics.log(aula);
+
+      expect(await analytics.courseConsent(), isNull);
+      expect(service.events, isEmpty);
+      expect(service.userIds, isEmpty);
+    });
+
+    test('a regra cobre aula, exercício, treino e voz', () {
+      for (final name in AnalyticsCatalog.app.keys) {
+        final course =
+            name.startsWith('aula_') ||
+            name.startsWith('treino_') ||
+            name == 'exercicio_resultado' ||
+            name == 'voz_pacote_download';
+        expect(AnalyticsRules.isCourseEvent(name), course, reason: name);
+      }
+      expect(AnalyticsRules.isCourseEvent('privacidade_curso'), isFalse);
+    });
+  });
+}
+
+class _FixedNow implements Now {
+  _FixedNow(this.value);
+
+  final DateTime value;
+
+  @override
+  DateTime call() => value;
 }

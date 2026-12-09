@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/analytics_event.dart';
+import '../../../domain/models/course_consent.dart';
 import '../../../domain/use_cases/analytics_rules.dart';
+import '../../../domain/use_cases/now.dart';
 import '../../services/firebase/analytics_service.dart';
 import '../../services/firebase/crash_report_service.dart';
 import '../../services/preferences_service.dart';
@@ -48,8 +50,20 @@ abstract class AnalyticsRepository {
   Future<void> setTrait(AnalyticsTrait trait, String value);
 
   /// O `uid` da conta como id do usuário (H-R5-65): os resumos do painel
-  /// juntam o uso ao aluno. Nulo ao sair da conta.
+  /// juntam o uso ao aluno. Nulo ao sair da conta. Só sai com o aceite do
+  /// andamento nos cursos ([courseConsent]).
   Future<void> setUserId(String? uid);
+
+  /// O aceite do andamento nos cursos (LGPD). Nulo: ainda não perguntado,
+  /// ou perguntado num texto antigo (vale como recusa até responder).
+  Future<CourseConsent?> courseConsent();
+
+  /// Grava a escolha com a versão do texto e a hora. [origem]: `curso` ou
+  /// `configuracoes`.
+  Future<void> setCourseConsent({
+    required bool accepted,
+    required String origem,
+  });
 
   /// A origem da 1ª abertura (`origem_*`), uma vez só. Verdadeiro: era a 1ª
   /// abertura e a origem foi gravada agora.
@@ -108,6 +122,15 @@ class NoAnalyticsRepository implements AnalyticsRepository {
   Future<void> setUserId(String? uid) async {}
 
   @override
+  Future<CourseConsent?> courseConsent() async => null;
+
+  @override
+  Future<void> setCourseConsent({
+    required bool accepted,
+    required String origem,
+  }) async {}
+
+  @override
   Future<bool> recordOrigin({
     required String first,
     String? source,
@@ -137,6 +160,7 @@ class ServiceAnalyticsRepository implements AnalyticsRepository {
     this._service,
     this._preferences, {
     this.mode = AnalyticsMode.normal,
+    this.now = const SystemNow(),
   });
 
   static const enabledKey = 'analytics.v1.enabled';
@@ -144,12 +168,17 @@ class ServiceAnalyticsRepository implements AnalyticsRepository {
   static const originKey = 'analytics.v1.origin';
   static const lastLinkKey = 'analytics.v1.last_link';
   static const traitsKey = 'analytics.v1.traits';
+  static const courseConsentKey = 'analytics.v1.course_consent';
 
   final AnalyticsService _service;
   final PreferencesService _preferences;
   final AnalyticsMode mode;
 
+  /// A hora do aceite do curso (prova do consentimento).
+  final Now now;
+
   bool _enabled = true;
+  CourseConsent? _course;
   bool _team = false;
   Map<String, String> _traits = {};
   String? _userId;
@@ -162,7 +191,17 @@ class ServiceAnalyticsRepository implements AnalyticsRepository {
     if (saved != null) {
       _traits = (jsonDecode(saved) as Map<String, dynamic>).cast();
     }
+    final course = await _preferences.getString(courseConsentKey);
+    if (course != null) {
+      _course = CourseConsent.fromJson(
+        jsonDecode(course) as Map<String, dynamic>,
+      );
+    }
   }
+
+  /// Aceitou o andamento nos cursos, no texto atual.
+  bool get _courseAccepted =>
+      (_course?.accepted ?? false) && (_course?.current ?? false);
 
   bool get _collects =>
       _service.available &&
@@ -183,7 +222,9 @@ class ServiceAnalyticsRepository implements AnalyticsRepository {
     await _safely(() => _service.setCollectionEnabled(enabled));
     // Religada (ou na abertura), o id volta junto: o reset apagou.
     final uid = _userId;
-    if (enabled && uid != null) await _safely(() => _service.setUserId(uid));
+    if (enabled && _courseAccepted && uid != null) {
+      await _safely(() => _service.setUserId(uid));
+    }
   }
 
   @override
@@ -241,6 +282,8 @@ class ServiceAnalyticsRepository implements AnalyticsRepository {
   Future<void> log(AnalyticsEvent event) async {
     await _loaded;
     if (!_collects) return;
+    // Andamento no curso só com o aceite (LGPD): sem ele, nada sai.
+    if (AnalyticsRules.isCourseEvent(event.name) && !_courseAccepted) return;
     final params = AnalyticsRules.sanitize(event.name, {
       ...event.params,
       if (mode == AnalyticsMode.internal)
@@ -258,8 +301,42 @@ class ServiceAnalyticsRepository implements AnalyticsRepository {
     await _loaded;
     if (uid == _userId) return;
     _userId = uid;
-    if (!_collects) return;
+    if (!_collects || !_courseAccepted) return;
     await _safely(() => _service.setUserId(uid));
+  }
+
+  @override
+  Future<CourseConsent?> courseConsent() async {
+    await _loaded;
+    final course = _course;
+    return course != null && course.current ? course : null;
+  }
+
+  @override
+  Future<void> setCourseConsent({
+    required bool accepted,
+    required String origem,
+  }) async {
+    await _loaded;
+    final was = _courseAccepted;
+    _course = CourseConsent(
+      accepted: accepted,
+      version: CourseConsent.currentVersion,
+      at: now(),
+      origin: origem,
+    );
+    await _preferences.setString(
+      courseConsentKey,
+      jsonEncode(_course!.toJson()),
+    );
+    final uid = _userId;
+    if (_collects && uid != null && accepted != was) {
+      // Aceitou: o id volta; recusou: some daqui em diante.
+      await _safely(() => _service.setUserId(accepted ? uid : null));
+    }
+    await log(
+      AnalyticsEvents.privacidadeCurso(ligado: accepted, origem: origem),
+    );
   }
 
   @override
