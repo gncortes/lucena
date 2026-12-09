@@ -16,15 +16,15 @@ O controlador (quem decide como seus dados são usados) é a GNC Apps ([PREENCHE
 Como agente de pequeno porte, não indicamos um encarregado de dados (Resolução CD/ANPD nº 2/2022), mas temos um canal só para isso: fale com a gente por gncortes.apps@gmail.com ou, no app, em Configurações, Privacidade e dados, Falar sobre meus dados.
 
 ## 3. Que dados usamos e por quê
-Sem conta, o app funciona no seu celular e guarda seus dados no aparelho. Com conta, guardamos também os dados da tabela. A base legal é o motivo que a LGPD aceita para cada uso.
+Sem conta, o app funciona no seu celular e salva seus dados no aparelho. Com conta, salvamos também os dados da tabela. A base legal é o motivo que a LGPD aceita para cada uso.
 
 | Dado | Para quê | Base legal (LGPD) |
 |---|---|---|
 | Nome, e-mail e foto da conta | Criar e manter sua conta e mostrar seu perfil | Execução de contrato (art. 7º, V) |
 | Perfil (apelido, objetivo, nível, país, estado e cidade) e os usuários do Lichess e do Chess.com que você informar | Personalizar o treino, montar o ranking e trazer seu rating | Execução de contrato (art. 7º, V) |
-| Progresso nas lições, partidas, rating e conquistas | Guardar seu avanço e sincronizar entre celulares | Execução de contrato (art. 7º, V) |
+| Progresso nas lições, partidas, rating e conquistas | Salvar seu avanço e sincronizar entre celulares | Execução de contrato (art. 7º, V) |
 | Aceite dos Termos (versão e data) | Registrar que você aceitou | Obrigação legal e exercício de direitos (art. 7º, II e VI) |
-| Compras (código do pedido, produto, data, valor e situação) | Liberar o curso, atender pedidos de reembolso e guardar o registro fiscal | Execução de contrato e obrigação legal (art. 7º, V e II) |
+| Compras (código do pedido, produto, data, valor e situação) | Liberar o curso, atender pedidos de reembolso e manter o registro fiscal | Execução de contrato e obrigação legal (art. 7º, V e II) |
 | Dados técnicos do aparelho, endereço IP e ID de publicidade, no capítulo 1 grátis | Mostrar o anúncio, limitar a repetição e evitar fraude, sem personalizar | Legítimo interesse (art. 7º, IX) |
 | Eventos de uso (lições abertas, acertos, erros, passos do tour) | Entender o que funciona e melhorar as lições | Legítimo interesse (art. 7º, IX), com interruptor |
 | Relatórios de falha e dados técnicos do aparelho (modelo, versão do Android, idioma) | Encontrar e corrigir erros | Legítimo interesse (art. 7º, IX), com interruptor |
@@ -33,7 +33,7 @@ Sem conta, o app funciona no seu celular e guarda seus dados no aparelho. Com co
 | Voz, quando você usa o comando por voz | Reconhecer suas jogadas faladas | Execução de contrato (art. 7º, V) |
 | Mensagens e opiniões que você nos envia, com o modelo do celular, a versão do app e o idioma | Responder seu pedido e corrigir problemas | Execução de contrato e obrigação legal (art. 7º, V e II) |
 
-Só guardamos o que cada recurso precisa para funcionar. Não pedimos sua idade.
+Só salvamos o que cada recurso precisa para funcionar. Não pedimos sua idade.
 
 ## 4. Anúncios e ID de publicidade
 O capítulo 1 grátis do Pilares mostra anúncios do Google AdMob. Pedimos ao Google só anúncios não personalizados, para todos: eles não dependem do que você faz no app nem dos dados da sua conta.
@@ -55,7 +55,7 @@ As compras no app são feitas pela Google Play. Os dados do seu cartão ficam co
 Se você comprou o acesso fora do app, entre na sua conta para liberar. Nesse caso, recebemos do serviço de pagamento usado na compra o e-mail, o código do pedido, o produto, o valor e a situação do pagamento. Os dados do cartão ficam com esse serviço.
 
 ## 7. Voz e microfone
-O comando por voz é opcional. O microfone só é usado quando você toca para falar uma jogada. O reconhecimento é feito pelo serviço de fala do seu celular (Google): no próprio aparelho, quando o pacote de idioma offline está instalado; sem ele, o áudio da jogada vai para os servidores do Google, que devolvem só o texto. O Lucena não grava nem guarda a sua voz. Você pode negar ou retirar a permissão do microfone nas configurações do celular e continuar jogando com toque.
+O comando por voz é opcional. O microfone só é usado quando você toca para falar uma jogada. O reconhecimento é feito pelo serviço de fala do seu celular (Google): no próprio aparelho, quando o pacote de idioma offline está instalado; sem ele, o áudio da jogada vai para os servidores do Google, que devolvem só o texto. O Lucena não grava nem salva a sua voz. Você pode negar ou retirar a permissão do microfone nas configurações do celular e continuar jogando com toque.
 
 ## 8. Com quem compartilhamos
 Usamos estes serviços para o app funcionar:
@@ -78,8 +78,8 @@ Coletamos só o necessário e não criamos perfil de publicidade de ninguém: os
 
 Pais e responsáveis podem pedir pelo nosso e-mail o acesso, a correção e a exclusão dos dados do adolescente.
 
-## 10. Por quanto tempo guardamos
-- **Conta, perfil e progresso:** enquanto a conta existir. Quando você exclui a conta, apagamos esses dados em até 15 dias corridos.
+## 10. Por quanto tempo salvamos
+- **Conta, perfil e progresso:** enquanto a conta existir. Quando você exclui a conta, apagamos em até 15 dias a contar do pedido: nome, e-mail e foto; perfil (apelido, objetivo, nível e região), usuários do Lichess e do Chess.com e preferências do app; progresso nas lições, partidas, rating e conquistas; e o código de notificação do aparelho.
 - **Registros de compra e de acesso ao curso** (conta, código do pedido, produto, valor e data): por 5 anos depois da compra, mesmo que você exclua a conta, para cumprir a lei fiscal e para nos defender em caso de reclamação. Eles não liberam mais o curso depois que a conta é excluída.
 - **Registros de acesso aos nossos serviços** (data, hora e endereço IP): por 6 meses, como manda o Marco Civil da Internet.
 - **Estatística de uso e relatório de falhas:** por [PREENCHER: prazo de retenção no Firebase, em meses].
@@ -101,10 +101,10 @@ Para pedir, use o app ou o e-mail gncortes.apps@gmail.com. Respondemos em até 1
 Se você tem uma assinatura, cancele-a na Google Play antes de excluir a conta, para a cobrança parar. Excluir a conta não cancela a assinatura e encerra o acesso ao Pilares completo.
 
 ## 12. Segurança
-Seus dados são enviados e guardados com criptografia nos serviços do Google. Cada conta só consegue ver os próprios dados. Se acontecer um incidente de segurança com risco relevante para você, avisamos você e a ANPD.
+Seus dados são enviados e salvos com criptografia nos serviços do Google. Cada conta só consegue ver os próprios dados. Se acontecer um incidente de segurança com risco relevante para você, avisamos você e a ANPD.
 
 ## 13. Transferência para outros países
-O Google guarda e trata dados em servidores no Brasil e em outros países, entre eles os Estados Unidos. O progresso e a foto de perfil ficam nos Estados Unidos (nam5). A estatística de uso, o relatório de falhas e os dados dos anúncios também podem ser tratados fora do Brasil.
+O Google armazena e trata dados em servidores no Brasil e em outros países, entre eles os Estados Unidos. O progresso e a foto de perfil ficam nos Estados Unidos (nam5). A estatística de uso, o relatório de falhas e os dados dos anúncios também podem ser tratados fora do Brasil.
 
 Essa transferência segue o art. 33 da LGPD, com os contratos de tratamento de dados do Google. Para saber mais, fale com o encarregado.
 

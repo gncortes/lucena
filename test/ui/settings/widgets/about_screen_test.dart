@@ -115,7 +115,7 @@ void main() {
       );
       expect(
         find.text(
-          'Versão 2, em vigor desde [PREENCHER: data]. A versão 1, de 7 de novembro de 2026, fica guardada.',
+          'Versão 2, em vigor desde [PREENCHER: data]. A versão 1, de 7 de novembro de 2026, fica salva.',
         ),
         findsOneWidget,
       );
