@@ -96,3 +96,7 @@ AGENTS.md
 /test/fixtures/krpkr/pendurada.json
 /test/fixtures/krpkr/roteiro.json
 /test/fixtures/krpkr/tabela.json
+
+# Saíram do repositório público (limpeza de 30/11): Functions no lucena-backend; evidências de QA fora do Git.
+/functions/
+/qa/
