@@ -27,7 +27,7 @@ class CourseConsent {
     'aceito': accepted,
     'versao': version,
     'em': at.toUtc().toIso8601String(),
-    if (origin != null) 'origem': origin!,
+    'origem': ?origin,
   };
 
   static CourseConsent? fromJson(Map<String, dynamic> json) {
